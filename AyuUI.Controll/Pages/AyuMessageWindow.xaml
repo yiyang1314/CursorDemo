@@ -43,14 +43,14 @@
             </Setter>
         </Style>
 
-        <!-- 次要/取消按钮样式 -->
+        <!-- 次要/取消按钮样式（浅色） -->
         <Style x:Key="SecondaryBtnStyle" TargetType="Button">
             <Setter Property="MinWidth" Value="84" />
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="16,0" />
-            <Setter Property="Background" Value="#2A2D37" />
-            <Setter Property="Foreground" Value="#D1D5DB" />
-            <Setter Property="BorderBrush" Value="#3B3F4E" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#374151" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Cursor" Value="Hand" />
@@ -62,8 +62,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#353946" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="#F1F5F9" />
+                                <Setter Property="Foreground" Value="#111827" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -71,13 +71,13 @@
             </Setter>
         </Style>
 
-        <!-- 现代圆角输入框样式 -->
+        <!-- 现代圆角输入框样式（浅色） -->
         <Style x:Key="ModernInputBoxStyle" TargetType="TextBox">
             <Setter Property="Height" Value="38" />
-            <Setter Property="Background" Value="#14161B" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="CaretBrush" Value="#60A5FA" />
-            <Setter Property="BorderBrush" Value="#323644" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#1F2937" />
+            <Setter Property="CaretBrush" Value="#2563EB" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
             <Setter Property="BorderThickness" Value="1.2" />
             <Setter Property="FontSize" Value="13.5" />
             <Setter Property="Padding" Value="12,0" />
@@ -87,13 +87,13 @@
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
                             <Grid>
-                                <TextBlock x:Name="PlaceholderText" Text="{TemplateBinding Tag}" Foreground="#6B7280" FontSize="13" VerticalAlignment="Center" Margin="13,0" IsHitTestVisible="False" Visibility="Collapsed" />
+                                <TextBlock x:Name="PlaceholderText" Text="{TemplateBinding Tag}" Foreground="#94A3B8" FontSize="13" VerticalAlignment="Center" Margin="13,0" IsHitTestVisible="False" Visibility="Collapsed" />
                                 <ScrollViewer x:Name="PART_ContentHost" Margin="10,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2563EB" />
                             </Trigger>
                             <Trigger Property="Text" Value="">
                                 <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible" />
@@ -110,9 +110,9 @@
         <!-- ================================================================ -->
         <!-- 模式 1：常规消息卡片 (Info / Error / Confirm / Input)             -->
         <!-- ================================================================ -->
-        <Border x:Name="StandardCard" MinWidth="380" MaxWidth="480" Background="#1E2026" BorderBrush="#303440" BorderThickness="1" CornerRadius="12" Padding="24,22" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+        <Border x:Name="StandardCard" MinWidth="380" MaxWidth="480" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="0" MouseLeftButtonDown="Card_MouseLeftButtonDown">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="22" Direction="270" ShadowDepth="6" Color="#000000" Opacity="0.55" />
+                <DropShadowEffect BlurRadius="22" Direction="270" ShadowDepth="5" Color="#0F172A" Opacity="0.2" />
             </Border.Effect>
 
             <Grid>
@@ -122,49 +122,75 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- 顶部：徽标图标 + 标题 + 右上角关闭小叉 -->
-                <Grid Grid.Row="0">
+                <!-- 状态色 header 条：白色标题 + 右侧白色关闭叉 -->
+                <Border x:Name="HeaderBar" Grid.Row="0" Background="#1D4ED8" CornerRadius="12,12,0,0" Padding="16,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            x:Name="TitleText"
+                            Text="提示"
+                            FontSize="15"
+                            FontWeight="Bold"
+                            Foreground="#FFFFFF"
+                            VerticalAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+
+                        <Button
+                            x:Name="CloseBtn"
+                            Grid.Column="1"
+                            Width="24"
+                            Height="24"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="#FFFFFF"
+                            Cursor="Hand"
+                            VerticalAlignment="Center"
+                            Click="CancelBtn_Click"
+                            Margin="12,0,0,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="CloseBd" Background="Transparent" CornerRadius="4">
+                                        <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="CloseBd" Property="Background" Value="#33FFFFFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- 正文区（浅色背景，图标与正文同行） -->
+                <Grid Grid.Row="1" Margin="24,20,24,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- 状态圆形光晕徽标 -->
-                    <Border x:Name="IconBadge" Width="38" Height="38" CornerRadius="19" Background="#1E3A8A" Margin="0,0,14,0" VerticalAlignment="Top">
-                        <Path x:Name="IconPath" Width="18" Height="18" Stretch="Uniform" Fill="#60A5FA"
+                    <!-- 状态圆形徽标：40px 徽标 + 24 设计网格经 Viewbox 缩放到 22px -->
+                    <Border x:Name="IconBadge" Width="40" Height="40" CornerRadius="20" Background="#E0E7FF" Margin="0,0,16,0" VerticalAlignment="Top">
+                        <Viewbox x:Name="IconViewbox" Width="22" Height="22" Stretch="Uniform">
+                            <Path x:Name="IconPath" Width="24" Height="24" Stretch="Uniform" Fill="#4F46E5"
                               Data="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z" />
+                        </Viewbox>
                     </Border>
 
-                    <!-- 标题与正文内容 -->
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="TitleText" Text="提示" FontSize="15.5" FontWeight="Bold" Foreground="#F9FAFB" TextWrapping="Wrap" />
-                        <TextBlock x:Name="MessageText" Text="这是一条提示消息内容。" FontSize="13.5" Foreground="#B4B9C4" LineHeight="21" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <!-- 正文与 Input 输入框 -->
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="MessageText" Text="这是一条提示消息内容。" FontSize="13.5" Foreground="#475569" LineHeight="21" TextWrapping="Wrap" />
+                        <TextBox x:Name="InputBox" Style="{StaticResource ModernInputBoxStyle}" Margin="0,14,0,0" Visibility="Collapsed" KeyDown="InputBox_KeyDown" />
                     </StackPanel>
-
-                    <!-- 右上角轻量关闭按钮 -->
-                    <Button Grid.Column="2" Width="26" Height="26" Background="Transparent" BorderThickness="0" Foreground="#6B7280" Cursor="Hand" VerticalAlignment="Top" Click="CancelBtn_Click" Margin="8,-4,-6,0">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="CloseBd" Background="Transparent" CornerRadius="5">
-                                    <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" Width="9" Height="9" />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="CloseBd" Property="Background" Value="#2D313D" />
-                                        <Setter Property="Foreground" Value="#F3F4F6" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
                 </Grid>
 
-                <!-- 中部：Input 模式下显示的圆角文本框 -->
-                <TextBox x:Name="InputBox" Grid.Row="1" Style="{StaticResource ModernInputBoxStyle}" Margin="52,16,0,0" Visibility="Collapsed" KeyDown="InputBox_KeyDown" />
-
                 <!-- 底部：操作按钮组 -->
-                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="24,22,24,20">
                     <Button x:Name="CancelBtn" Content="取消" Style="{StaticResource SecondaryBtnStyle}" Margin="0,0,10,0" Click="CancelBtn_Click" Visibility="Collapsed" />
                     <Button x:Name="ConfirmBtn" Content="确定" Style="{StaticResource PrimaryBtnStyle}" Click="ConfirmBtn_Click" />
                 </StackPanel>
@@ -174,18 +200,18 @@
         <!-- ================================================================ -->
         <!-- 模式 2：Loading 加载卡片 (居中紧凑型 + 流畅旋转渐变圆环)           -->
         <!-- ================================================================ -->
-        <Border x:Name="LoadingCard" MinWidth="220" MaxWidth="340" Background="#1E2026" BorderBrush="#303440" BorderThickness="1" CornerRadius="14" Padding="28,24" Visibility="Collapsed" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+        <Border x:Name="LoadingCard" MinWidth="220" MaxWidth="340" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="28,24" Visibility="Collapsed" MouseLeftButtonDown="Card_MouseLeftButtonDown">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="24" Direction="270" ShadowDepth="6" Color="#000000" Opacity="0.6" />
+                <DropShadowEffect BlurRadius="24" Direction="270" ShadowDepth="5" Color="#0F172A" Opacity="0.22" />
             </Border.Effect>
 
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <!-- 旋转加载圆环 -->
                 <Grid Width="42" Height="42" Margin="0,0,0,16">
-                    <!-- 背景暗环 -->
-                    <Ellipse Stroke="#2E3342" StrokeThickness="3.5" />
+                    <!-- 背景底环 -->
+                    <Ellipse x:Name="SpinnerTrack" Stroke="#E2E8F0" StrokeThickness="3.5" />
                     <!-- 旋转高亮弧 -->
-                    <Path Stroke="#3B82F6" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 21,2 A 19,19 0 0 1 40,21" RenderTransformOrigin="0.5,0.5">
+                    <Path x:Name="SpinnerArc" Stroke="#2563EB" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 21,2 A 19,19 0 0 1 40,21" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform x:Name="SpinnerRotate" Angle="0" />
                         </Path.RenderTransform>
@@ -201,7 +227,7 @@
                     </Path>
                 </Grid>
 
-                <TextBlock x:Name="LoadingText" Text="正在处理中，请稍候..." FontSize="13.5" FontWeight="Medium" Foreground="#E5E7EB" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock x:Name="LoadingText" Text="正在处理中，请稍候..." FontSize="13.5" FontWeight="Medium" Foreground="#1E293B" TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
         </Border>
     </Grid>

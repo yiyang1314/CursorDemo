@@ -56,14 +56,21 @@ namespace AyuUI.Controll.Commands
             add => CommandManager.RequerySuggested += value;
             remove => CommandManager.RequerySuggested -= value;
         }
-
+        /// <summary>
+        /// 是否被执行
+        /// </summary>
+        /// <param name="parameter"></param>
+        /// <returns></returns>
         public bool CanExecute(object? parameter)
         {
             if (_canExecute == null) return true;
             if (parameter == null && typeof(T).IsValueType) return _canExecute(default);
             return _canExecute((T?)parameter);
         }
-
+        /// <summary>
+        /// 执行
+        /// </summary>
+        /// <param name="parameter"></param>
         public void Execute(object? parameter)
         {
             if (parameter == null && typeof(T).IsValueType)

@@ -1,0 +1,93 @@
+﻿<UserControl x:Class="AyuUI.Controll.Controls.MarkdownViewer"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AyuUI.Controll.Controls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============ Header ============ -->
+        <Border Grid.Row="0"
+                Background="#F6F8FA"
+                BorderBrush="#D0D7DE"
+                BorderThickness="0,0,0,1"
+                x:Name="TitleBarName"
+                Padding="10,0"
+                Height="38">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左：文件名 + 复制图标 -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding FileName, ElementName=Root}"
+                               FontSize="13" FontWeight="SemiBold"
+                               Foreground="#24292F"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="320"/>
+                    <Button x:Name="CopyButton"
+                            Margin="8,0,0,0" Width="22" Height="22"
+                            Background="Transparent" BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="复制 Markdown 内容"
+                            Click="CopyButton_Click">
+                        <Viewbox Width="14" Height="14">
+                            <Path x:Name="CopyIcon" Fill="#57606A"
+                                  Data="M16,1 H4 C2.9,1 2,1.9 2,3 V17 H4 V3 H16 V1 Z M19,5 H8 C6.9,5 6,5.9 6,7 V21 C6,22.1 6.9,23 8,23 H19 C20.1,23 21,22.1 21,21 V7 C21,5.9 20.1,5 19,5 Z M19,21 H8 V7 H19 V21 Z"/>
+                        </Viewbox>
+                    </Button>
+                </StackPanel>
+
+                <!-- 右：视图模式切换 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="BothToggle" Content="分栏" Tag="Both" IsChecked="True"
+                                  Style="{StaticResource ToolToggle}"
+                                  Margin="0,0,4,0" Click="ViewMode_Click"/>
+                    <ToggleButton x:Name="EditorToggle" Content="Markdown" Tag="EditorOnly"
+                                  Style="{StaticResource ToolToggle}"
+                                  Margin="0,0,4,0" Click="ViewMode_Click"/>
+                    <ToggleButton x:Name="PreviewToggle" Content="预览" Tag="PreviewOnly"
+                                  Style="{StaticResource ToolToggle}"
+                                  Click="ViewMode_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============ 内容区 ============ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="EditorColumn" Width="*"/>
+                <ColumnDefinition x:Name="SplitterColumn" Width="6"/>
+                <ColumnDefinition x:Name="PreviewColumn" Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="Editor" Grid.Column="0"
+                     AcceptsReturn="True" AcceptsTab="True"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     FontFamily="Consolas" FontSize="13"
+                     Padding="12" BorderThickness="0"
+                     TextWrapping="NoWrap"
+                     TextChanged="Editor_TextChanged"/>
+
+            <GridSplitter x:Name="Splitter" Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          Background="#EAECEF"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Columns"/>
+
+            <WebBrowser x:Name="Preview" Grid.Column="2"/>
+        </Grid>
+    </Grid>
+</UserControl>

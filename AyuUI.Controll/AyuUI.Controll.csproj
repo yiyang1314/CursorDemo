@@ -14,6 +14,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AyuUI.Controll</RootNamespace>
     <AssemblyName>AyuUI.Controll</AssemblyName>
+	<!-- 屏蔽特定警告：1591(XML注释), 8601/8618(空引用), 0108(隐藏继承成员) -->
+	<NoWarn>$(NoWarn);1591;8601;8618;0108;0219;8632;0168</NoWarn>
+
+	<!-- 或者如果您不需要生成 XML 文档，直接关掉它，CS1591 就全没了 -->
+	<GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
   <!-- 仅 net6.0-windows / net8.0-windows 支持声明 Windows 平台最低版本 -->
@@ -26,7 +31,7 @@
     <!-- 1. NuGet 基础元数据配置                     -->
     <!-- ========================================== -->
     <PackageId>AyuUI.Controll</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <!-- 每次更新迭代时升级版本号，如 1.0.1 -->
     <Authors>yiyangyu</Authors>
     <Company>AyuStudio</Company>
@@ -51,6 +56,10 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <!-- 可选：开源许可证与图标（若有需要可填写） -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://yiyang1314.github.io/</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/yiyang1314/CursorDemo.git</RepositoryUrl>
+    <Title>nuget.org</Title>
   </PropertyGroup>
 
   <!-- ========================================== -->
@@ -99,6 +108,8 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <!-- MarkdownViewer 通过 pack URI 读取该 HTML 外壳，必须嵌入为 WPF 资源 -->
+    <Resource Include="Templates\PreviewShell.html" />
   </ItemGroup>
 
   <ItemGroup>
@@ -122,6 +133,7 @@
     <Folder Include="Extension\" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Markdig" Version="0.36.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 

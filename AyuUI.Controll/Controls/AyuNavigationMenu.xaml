@@ -21,8 +21,8 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="ItemBd"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"
                                 CornerRadius="8"
                                 Margin="4,2"
                                 Padding="12,8">
@@ -60,10 +60,9 @@
                                 <Setter Property="Foreground" Value="#F3F4F6" />
                             </Trigger>
 
-                            <!-- 选中高亮状态 -->
+                            <!-- 选中高亮状态：只保留左侧竖条，不再画整圈描边 -->
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="ItemBd" Property="Background" Value="#1F2937" />
-                                <Setter TargetName="ItemBd" Property="BorderBrush" Value="#374151" />
                                 <Setter Property="Foreground" Value="#FFFFFF" />
                                 <Setter TargetName="Icon" Property="Fill" Value="#10B981" />
                                 <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
@@ -72,19 +71,23 @@
                             <!-- 动态绑定指示条的宽度、高度与停靠位置 -->
                             <DataTrigger Binding="{Binding Position, ElementName=NavRoot}" Value="Left">
                                 <Setter TargetName="Indicator" Property="Width" Value="3" />
-                                <Setter TargetName="Indicator" Property="Height" Value="18" />
-                                <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Right" />
-                                <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Center" />
+                                <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Left" />
+                                <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Stretch" />
+                                <!-- 负 Margin 抵消 ItemBd 的 Padding=12,8，让竖线贯穿整项高度并贴左边 -->
+                                <Setter TargetName="Indicator" Property="Margin" Value="-12,-8,0,-8" />
+                                <Setter TargetName="Indicator" Property="CornerRadius" Value="1.5" />
                             </DataTrigger>
 
                             <DataTrigger Binding="{Binding Position, ElementName=NavRoot}" Value="Top">
                                 <Setter TargetName="Indicator" Property="Height" Value="3" />
+                                <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Stretch" />
                                 <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Bottom" />
                                 <Setter TargetName="Indicator" Property="Margin" Value="-12,0,-12,-8" />
                             </DataTrigger>
 
                             <DataTrigger Binding="{Binding Position, ElementName=NavRoot}" Value="Bottom">
                                 <Setter TargetName="Indicator" Property="Height" Value="3" />
+                                <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Stretch" />
                                 <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Top" />
                                 <Setter TargetName="Indicator" Property="Margin" Value="-12,-8,-12,0" />
                             </DataTrigger>

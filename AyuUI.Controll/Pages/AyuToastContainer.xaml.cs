@@ -195,5 +195,23 @@ namespace AyuUI.Controll.Pages
                 RemoveToast(model);
             }
         }
+
+        /// <summary>
+        /// Loading 状态的图标做持续旋转。放在 Loaded 里启动，确保模板已应用、
+        /// RotateTransform 已实例化（DataTemplate 触发器里的 Storyboard 此时可能还找不到名字）。
+        /// </summary>
+        private void IconPath_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement { DataContext: ToastModel model, RenderTransform: RotateTransform rotate }
+                && model.Type == ToastType.Loading)
+            {
+                rotate.BeginAnimation(
+                    RotateTransform.AngleProperty,
+                    new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.9))
+                    {
+                        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                    });
+            }
+        }
     }
 }

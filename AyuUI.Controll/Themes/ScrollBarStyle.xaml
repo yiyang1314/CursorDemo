@@ -1,0 +1,154 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 1. 颜色资源定义（可根据需要微调） -->
+    <SolidColorBrush Color="#F1F1F1" x:Key="ScrollBar.Track.Background"/>
+    <SolidColorBrush Color="Green" x:Key="ScrollBar.Thumb.Normal"/>
+    <SolidColorBrush Color="#888888" x:Key="ScrollBar.Thumb.Hover"/>
+    <SolidColorBrush Color="#666666" x:Key="ScrollBar.Thumb.Pressed"/>
+    <SolidColorBrush Color="Green" x:Key="ScrollBar.Arrow.Normal"/>
+    <SolidColorBrush Color="#202020" x:Key="ScrollBar.Arrow.Hover"/>
+
+    <!-- 2. 轨道背景透明点击区域（PageUp / PageDown） -->
+    <Style TargetType="{x:Type RepeatButton}" x:Key="ScrollBarPageButtonStyle">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Rectangle Fill="{TemplateBinding Background}" Height="{TemplateBinding Height}" Width="{TemplateBinding Width}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 3. 顶部与底部箭头按钮样式 -->
+    <Style TargetType="{x:Type RepeatButton}" x:Key="ScrollBarLineButtonStyle">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource ScrollBar.Arrow.Normal}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="{TemplateBinding Background}" x:Name="Bd">
+                        <!-- 使用 Path 绘制细折线箭头，Tag 传入几何路径 -->
+                        <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" Stroke="{TemplateBinding Foreground}" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeThickness="1.3" VerticalAlignment="Center" x:Name="Arrow"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" TargetName="Bd" Value="#E2E2E2"/>
+                            <Setter Property="Foreground" Value="{StaticResource ScrollBar.Arrow.Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" TargetName="Bd" Value="#D0D0D0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 4. 滑块（Thumb）样式：无圆角、扁平矩形 -->
+    <Style TargetType="{x:Type Thumb}" x:Key="ScrollBarThumbStyle">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Background" Value="{StaticResource ScrollBar.Thumb.Normal}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="0" x:Name="ThumbRect"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" TargetName="ThumbRect" Value="{StaticResource ScrollBar.Thumb.Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter Property="Background" TargetName="ThumbRect" Value="{StaticResource ScrollBar.Thumb.Pressed}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 5. 垂直滚动条模板 -->
+    <ControlTemplate TargetType="{x:Type ScrollBar}" x:Key="VerticalScrollBarTemplate">
+        <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True" x:Name="Bg">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="18"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="18"/>
+            </Grid.RowDefinitions>
+
+            <!-- 向上箭头 -->
+            <RepeatButton Command="{x:Static ScrollBar.LineUpCommand}" Grid.Row="0" Style="{StaticResource ScrollBarLineButtonStyle}" Tag="M 0,4 L 4,0 L 8,4"/>
+
+            <!-- 轨道及滑块 -->
+            <Track Grid.Row="1" IsDirectionReversed="True" x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource ScrollBarThumbStyle}"/>
+                </Track.Thumb>
+            </Track>
+
+            <!-- 向下箭头 -->
+            <RepeatButton Command="{x:Static ScrollBar.LineDownCommand}" Grid.Row="2" Style="{StaticResource ScrollBarLineButtonStyle}" Tag="M 0,0 L 4,4 L 8,0"/>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- 6. 水平滚动条模板 -->
+    <ControlTemplate TargetType="{x:Type ScrollBar}" x:Key="HorizontalScrollBarTemplate">
+        <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True" x:Name="Bg">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="18"/>
+            </Grid.ColumnDefinitions>
+
+            <RepeatButton Command="{x:Static ScrollBar.LineLeftCommand}" Grid.Column="0" Style="{StaticResource ScrollBarLineButtonStyle}" Tag="M 4,0 L 0,4 L 4,8"/>
+
+            <Track Grid.Column="1" IsDirectionReversed="False" x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource ScrollBarThumbStyle}"/>
+                </Track.Thumb>
+            </Track>
+
+            <RepeatButton Command="{x:Static ScrollBar.LineRightCommand}" Grid.Column="2" Style="{StaticResource ScrollBarLineButtonStyle}" Tag="M 0,0 L 4,4 L 0,8"/>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- 7. 全局隐式 ScrollBar 样式 -->
+    <Style TargetType="{x:Type ScrollBar}">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Background" Value="{StaticResource ScrollBar.Track.Background}"/>
+        <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+        <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="14"/>
+                <Setter Property="MinWidth" Value="14"/>
+                <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}"/>
+            </Trigger>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Height" Value="14"/>
+                <Setter Property="MinHeight" Value="14"/>
+                <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>
