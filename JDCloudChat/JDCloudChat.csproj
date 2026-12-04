@@ -38,9 +38,6 @@
     <LangVersion>8.0</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="AyuUI.Controll, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\AyuUI.Controll.1.0.0\lib\net48\AyuUI.Controll.dll</HintPath>
-    </Reference>
     <Reference Include="ICSharpCode.AvalonEdit, Version=6.3.0.90, Culture=neutral, PublicKeyToken=9cc39be672370310, processorArchitecture=MSIL">
       <HintPath>..\packages\AvalonEdit.6.3.0.90\lib\net462\ICSharpCode.AvalonEdit.dll</HintPath>
     </Reference>
@@ -106,8 +103,22 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Models\DbcModel.cs" />
+    <Compile Include="Models\RadarDisplayConfig.cs" />
+    <Compile Include="Models\RadarTarget.cs" />
+    <Compile Include="ViewModels\AyuGalleryViewModel.cs" />
+    <Compile Include="ViewModels\AyuIconExampleViewModel.cs" />
+    <Compile Include="ViewModels\RadarViewModel.cs" />
+    <Compile Include="Views\GalleryCSharpSnippets.cs" />
     <Compile Include="ViewModels\ChatViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
+    <Compile Include="Views\AyuGalleryView.xaml.cs">
+      <DependentUpon>AyuGalleryView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\AyuIconExample.xaml.cs">
+      <DependentUpon>AyuIconExample.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RadarDrawingVisualControl.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -120,6 +131,14 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="Views\AyuGalleryView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\AyuIconExample.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs">
@@ -148,9 +167,25 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
-    <Folder Include="Models\" />
-    <Folder Include="Views\" />
+    <ProjectReference Include="..\AyuUI.Controll\AyuUI.Controll.csproj">
+      <Project>{129b97cf-5ea7-1824-a615-02820e0729e7}</Project>
+      <Name>AyuUI.Controll</Name>
+    </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="README.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <!-- CodeViewer 示例页要读取这两个源文件，但它们同时是 Page/Compile 项，
+       不能声明为 Content（会被写进程序集资源并让 StartupUri 加载到原始 XAML），
+       因此在构建后用 Copy 任务复制到输出目录。 -->
+  <Target Name="CopyCodeViewerSources" AfterTargets="Build">
+    <Copy SourceFiles="MainWindow.xaml;MainWindow.xaml.cs" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutputPath)Views" />
+    <Copy SourceFiles="Views\AyuGalleryView.xaml" DestinationFolder="$(OutputPath)Views" SkipUnchangedFiles="true" />
+  </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

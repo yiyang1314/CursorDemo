@@ -1,4 +1,4 @@
-﻿<control:CustomWindow x:Class="JDCloudChat.MainWindow"
+<control:CustomWindow x:Class="JDCloudChat.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -7,12 +7,18 @@
         xmlns:control="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
         xmlns:md="clr-namespace:MdXaml;assembly=MdXaml"
+        xmlns:view="clr-namespace:JDCloudChat.Views"
+        xmlns:AyuIcon="clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll"
         mc:Ignorable="d"
         StyleMode="MinimalEditor"
         WindowStartupLocation="CenterScreen"
         Title="Gemini AI 桌面助手" Height="880" Width="1200"
-        Background="#F0F4F9" 
-        ToggleSidebarCommand ="{Binding ToggleThemeCommand}">
+        Background="#F0F4F9"
+        HelpCommand  ="{Binding HelpCommand}"
+        SettingsCommand ="{Binding SettingCommand}"
+        ToggleThemeCommand  ="{Binding ToggleThemeCommand}"
+        ToggleLanguageCommand ="{Binding ToggleLanguageCommand}"
+        ToggleSidebarCommand ="{Binding ToggleSidebarCommand}">
     <control:CustomWindow.Resources>
 
         <!-- 之前定义的头像转换器 -->
@@ -187,6 +193,251 @@
             </Setter>
         </Style>
 
+        <!-- ==================== 1. 通用颜色和基础样式 ==================== -->
+        <SolidColorBrush x:Key="ThemePurple" Color="#673AB7"/>
+        <SolidColorBrush x:Key="ThemePurpleLight" Color="#EDE7F6"/>
+        <SolidColorBrush x:Key="TextGray" Color="#616161"/>
+
+        <!-- ==================== 2. 自定义 GroupBox 样式 ==================== -->
+        <Style TargetType="GroupBox">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupBox">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border BorderThickness="0,0,0,1" BorderBrush="#E0E0E0" Padding="0,0,0,5" Margin="0,0,0,10">
+                                <ContentPresenter ContentSource="Header" TextBlock.FontWeight="Bold" TextBlock.FontSize="14" />
+                            </Border>
+                            <ContentPresenter Grid.Row="1"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 3. 自定义 ComboBox 样式 (扁平紫色描边) ==================== -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#BDBDBD"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="border" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left" 
+                                                      Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                                    <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="#757575" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ToggleButton Width="30" HorizontalAlignment="Right" Focusable="False" ClickMode="Press" 
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent"/>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" PopupAnimation="Fade">
+                                <Border Margin="0,5,0,0" CornerRadius="4" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" MinWidth="{TemplateBinding ActualWidth}">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+                                    </Border.Effect>
+                                    <ScrollViewer MaxHeight="200">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource ThemePurple}"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource ThemePurple}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 4. 自定义 TabControl 样式 (带下划线、等宽居中 - 图6) ==================== -->
+        <Style x:Key="TopUniformTabControl" TargetType="TabControl">
+            <Setter Property="Background" Value="{StaticResource ThemePurple}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="50"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Background="{TemplateBinding Background}">
+                                <UniformGrid Rows="1" VerticalAlignment="Stretch" x:Name="HeaderPanel">
+                                    <UniformGrid.IsItemsHost>True</UniformGrid.IsItemsHost>
+                                </UniformGrid>
+                            </Border>
+                            <Border Grid.Row="1" Background="White">
+                                <ContentPresenter ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopUniformTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#B39DDB"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid>
+                            <Border x:Name="Border" Background="Transparent" Padding="20,0">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="Indicator" Height="3" Background="White" VerticalAlignment="Bottom" Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Border" Property="BorderBrush" Value="DarkGreen"/>
+                                <Setter TargetName="Border" Property="BorderThickness" Value="0 0 0 1"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 5. 自定义 TabControl 样式 (带关闭按钮 - 图5) ==================== -->
+        <Style x:Key="CloseableTabControl" TargetType="TabControl">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="40"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Background="#F5F5F5" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                                <StackPanel Orientation="Horizontal" IsItemsHost="True"/>
+                            </Border>
+                            <Border Grid.Row="1" Padding="10">
+                                <ContentPresenter ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseableTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#757575"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Margin="0,0,5,0">
+                            <Border x:Name="Border" Padding="15,0" Background="Transparent">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                                    <TextBlock Text="✕" Foreground="Red" Margin="10,0,0,0" FontSize="12" Cursor="Hand"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="Indicator" Height="3" Background="{StaticResource ThemePurple}" VerticalAlignment="Bottom" Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource ThemePurple}"/>
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 6. 自定义 TreeViewItem 样式 ==================== -->
+        <Style TargetType="TreeViewItem">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border x:Name="Bd" BorderThickness="0" Padding="{TemplateBinding Padding}" Background="Transparent">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton x:Name="Expander" ClickMode="Press" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Path x:Name="Arrow" Data="M 0 0 L 0 8 L 6 4 Z" Fill="#757575" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Arrow" Property="Data" Value="M 0 0 L 8 0 L 4 6 Z"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                </Grid>
+                            </Border>
+                            <ItemsPresenter x:Name="ItemsHost" Grid.Row="1" Margin="20,0,0,0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="false">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ThemePurpleLight}"/>
+                                <Setter Property="Foreground" Value="{StaticResource ThemePurple}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 搜索框样式 -->
+        <Style TargetType="TextBox">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border BorderBrush="{StaticResource ThemePurple}" BorderThickness="1" CornerRadius="4" Background="White">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="5"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid 内联转换器需要在使用前定义 -->
+        <control:BoolToFrozenCountConverter x:Key="BoolToFrozenCountConverter"/>
+        <control:BoolToAlternationCountConverter x:Key="BoolToAlternationCountConverter"/>
+        <control:BoolToBorderModeConverter x:Key="BoolToBorderModeConverter"/>
+
     </control:CustomWindow.Resources>
     <control:CustomWindow.TitleBarMenuContent>
         <Menu Style="{StaticResource KeycapDarkMenuStyle}" VerticalAlignment="Center">
@@ -207,117 +458,312 @@
         </Menu>
     </control:CustomWindow.TitleBarMenuContent>
     <Grid Background="LightGray">
-        <!--<Grid.RowDefinitions>
-            <RowDefinition Height="50" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>-->
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
 
-        <Border Grid.Column="0" Visibility="{Binding SideVisibied}">
+        <Border Grid.Column="0" Visibility="Collapsed">
             <control:AyuNavigationMenu  Width="200" 
                            ItemsSource="{Binding MenuItems}"
                            SelectedItem="{Binding SelectedMenuItem}"
                            Position="Left" />
         </Border>
 
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="60"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <TabControl TabStripPlacement="Top" Grid.Column="1" Style="{StaticResource DirectionalTabControlStyle}" ItemContainerStyle="{StaticResource DirectionalTabItemStyle}" >
+            <TabItem Header="UI控件库">
+                <view:AyuGalleryView />
+            </TabItem>
+            <TabItem Header="markdown" >
+                <control:MarkdownViewer x:Name="MdViewer"
+                             FileName="README.md"
+                             ViewMode="Both"/>
+            </TabItem>
+            <TabItem Header="代码块" >
+                <control:CodeViewer Header="MainWindow.xaml">
+                    <!-- 通过附加属性扩展 Xaml、CSharp 等多个源码 Tab -->
+                    <control:CodeViewer.SourceCodes>
+                        <control:SourceCodeItem
+                            Header="Xaml"
+                            Language="Xaml"
+                            FilePath="./MainWindow.xaml" />
+                        <control:SourceCodeItem
+                            Header="CSharp"
+                            Language="CSharp"
+                            FilePath="./MainWindow.xaml.cs" />
+                    </control:CodeViewer.SourceCodes>
 
-            <!-- 顶部标题栏 -->
-            <Border Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="20,0">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="当前模型： " FontSize="22" FontWeight="Bold" Foreground="#4285F4"/>
-                    <ComboBox ItemsSource="{Binding ModelItems}" SelectedItem="{Binding SelectedModel}" Style="{StaticResource ModernComboBox}"/>
-                </StackPanel>
-            </Border>
+                    <!-- 默认内容即为 Sample Tab 显示的实时界面效果 -->
+                    <Grid Margin="16">
+                        <StackPanel>
+                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" />
+                            <Button Width="120" Height="32" Margin="0,12,0,0" HorizontalAlignment="Left" Content="测试按钮" />
+                            <AyuIcon:AyuIcon Kind="UserAdd" Width="16" Height="16" />
+                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" />
+                            <AyuIcon:AyuIcon Kind="Video" Width="16" Height="16" />
+                        </StackPanel>
+                    </Grid>
+                </control:CodeViewer>
+            </TabItem>
+            <TabItem Header="PackIcon" >
+                <view:AyuIconExample />
+            </TabItem>
+            <TabItem Header="DBC信号收发" >
+                <Grid Margin="14" DataContext="{Binding DbcVM}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="140"/>
+                    </Grid.RowDefinitions>
 
-            <!-- 聊天消息列表 -->
-            <ScrollViewer x:Name="ChatScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
-                <ItemsControl x:Name="ChatItemsControl" ItemsSource="{Binding MsgItems}">
-                    <!-- 关键：强制让列表的每一行在水平方向占满整个 ScrollViewer 宽度 -->
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <!-- 外层容器：控制整行靠左（AI）还是靠右（User） -->
-                            <Grid Margin="0,8" HorizontalAlignment="Stretch">
-                                <Grid.Style>
-                                    <Style TargetType="Grid">
-                                        <Setter Property="HorizontalAlignment" Value="Left"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                <Setter Property="HorizontalAlignment" Value="Right"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Grid.Style>
+                    <!-- 顶部：加载 DBC 与选择报文 -->
+                    <Border Grid.Row="0" Padding="10" Background="#F5F7FA" CornerRadius="6" BorderBrush="#DCDFE6" BorderThickness="1">
+                        <DockPanel LastChildFill="False">
+                            <Button Content="加载 DBC 文件" Width="140" Height="36" Style="{StaticResource BaseButtonStyle}" Background="{StaticResource SuccessColor}"
+                        Click="BtnLoadDbc_Click" Margin="0,0,10,0"/>
+                            <Button Content="载入示例 DBC" Width="140" Height="36" Style="{StaticResource BaseButtonStyle}" Background="{StaticResource SuccessColor}"
+                        Command="{Binding LoadDemoCommand}" Margin="0,0,20,0"/>
 
-                                <!-- 聊天卡片主体：头像 + 气泡 -->
-                                <StackPanel Orientation="Horizontal">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="FlowDirection" Value="LeftToRight"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                    <!-- 用户消息：气泡在左，头像在右 -->
-                                                    <Setter Property="FlowDirection" Value="RightToLeft"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
+                            <TextBlock Text="选择报文：" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                            <ComboBox Width="320" Height="30" VerticalContentAlignment="Center" Style="{StaticResource FlatComboBox}"
+                          ItemsSource="{Binding Messages}"
+                          SelectedItem="{Binding SelectedMessage}"
+                          DisplayMemberPath="DisplayTitle"/>
 
-                                    <!-- 虚拟头像 -->
-                                    <Border Width="38" Height="38" CornerRadius="19" VerticalAlignment="Top" Margin="8,0">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <!-- AI 头像默认样式 -->
-                                                <Setter Property="Background" Value="#2D8CF0"/>
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center"
+                           Foreground="#606266" Text="{Binding StatusText}"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- 中部：报文信号列表 -->
+                    <GroupBox Grid.Row="1" Header="报文信号字段（支持数值修改与枚举下拉选择）" Margin="0,10,0,10" Padding="8">
+                        <DataGrid x:Name="GridSignals" AutoGenerateColumns="False" CanUserAddRows="False"
+                      RowHeight="34" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                      ItemsSource="{Binding CurrentSignals}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="信号名称" Binding="{Binding Name}" IsReadOnly="True" Width="150"/>
+                                <DataGridTextColumn Header="字节序" Binding="{Binding ByteOrder}" IsReadOnly="True" Width="90"/>
+                                <DataGridTextColumn Header="位定义" IsReadOnly="True" Width="105">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0} | {1}bit">
+                                            <Binding Path="StartBit"/>
+                                            <Binding Path="Length"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="当前信号值"
+                                        Binding="{Binding CurrentPhysicalValue, UpdateSourceTrigger=PropertyChanged}"
+                                        Width="120"/>
+                                <DataGridTemplateColumn Header="枚举状态选择" Width="185">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding EnumOptions}" SelectedItem="{Binding SelectedEnumOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                                      DisplayMemberPath="DisplayText" IsEnabled="{Binding HasEnum}" Style="{StaticResource ModernComboBox}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="状态文本" Binding="{Binding CurrentEnumText}" IsReadOnly="True" Width="110"/>
+                                <DataGridTextColumn Header="单位" Binding="{Binding Unit}" IsReadOnly="True" Width="70"/>
+                                <DataGridTextColumn Header="物理范围" IsReadOnly="True" Width="*">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="[{0} ~ {1}] (×{2}, +{3})">
+                                            <Binding Path="Minimum"/>
+                                            <Binding Path="Maximum"/>
+                                            <Binding Path="Factor"/>
+                                            <Binding Path="Offset"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+
+                    <!-- 字节码双向转换与发送 -->
+                    <Border Grid.Row="2" Padding="10" Background="#F5F7FA" CornerRadius="6" BorderBrush="#DCDFE6" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <TextBlock Text="CAN 字节码（HEX，输入完整字节后自动解析，或手动点击转换/发送）" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="Black"/>
+                                <TextBox Height="32" FontFamily="Consolas" FontSize="14" Foreground="Black" VerticalContentAlignment="Center" Padding="6,0"
+                                        Text="{Binding HexPayloadText, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button Content="字节码 → 解析信号" Height="32" Padding="12,0" Style="{StaticResource BaseButtonStyle}" Background="{StaticResource SuccessColor}"
+                            Command="{Binding HexToSignalsCommand}" Margin="0,0,8,0"/>
+                                <Button Content="信号 → 打包字节码" Height="32" Padding="12,0" Style="{StaticResource BaseButtonStyle}" Background="{StaticResource SuccessColor}"
+                            Command="{Binding SignalsToHexCommand}" Margin="0,0,8,0"/>
+                                <Button Content="发送 CAN 信号" Height="32" Padding="16,0" Style="{StaticResource BaseButtonStyle}" Background="{StaticResource SuccessColor}"
+                             Foreground="White" FontWeight="Bold"
+                            Command="{Binding SendCanCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 底部日志 -->
+                    <GroupBox Grid.Row="3" Header="DbcMessage 记录与收发日志" Margin="0,10,0,0" Padding="6">
+                        <TextBox x:Name="TxtLog" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                     FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
+                     Text="{Binding LogText, Mode=OneWay}"
+                     TextChanged="TxtLog_TextChanged"/>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+            <TabItem Header="雷达鸟瞰图" >
+
+                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8">
+                    <Grid DataContext="{Binding RadarVM}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="#1E293B" Padding="10" BorderBrush="#334155" BorderThickness="0,0,0,1" CornerRadius="8">
+                            <StackPanel>
+                                <WrapPanel VerticalAlignment="Center" Margin="10 2">
+                                    <Button Content="20 目标" Command="{Binding RebuildCommand}" CommandParameter="20" Padding="8,4" Margin="0,0,6,0" Background="#0284C7" Foreground="White" BorderThickness="0"/>
+                                    <Button Content="50 目标" Command="{Binding RebuildCommand}" CommandParameter="50" Padding="8,4" Margin="0,0,6,0"/>
+                                    <Button Content="300 目标" Command="{Binding RebuildCommand}" CommandParameter="300" Padding="8,4" Margin="0,0,6,0"/>
+                                    <Button Content="1,000 目标" Command="{Binding RebuildCommand}" CommandParameter="1000" Padding="8,4" Margin="0,0,6,0" />
+                                    <Button Content="2,500 目标" Command="{Binding RebuildCommand}" CommandParameter="2500" Padding="8,4" Margin="0,0,10,0"/>
+                                    <Button Content="切换危险状态配色" Command="{Binding ToggleDangerThemeCommand}" Padding="8,4" Margin="0,0,8,0"/>
+                                    <Button Content="重置缩放/平移" Click="ResetView_Click" Padding="8,4" Margin="0,0,14,0"/>
+
+                                    <!--<control:AyuToggleSwitch IsChecked="{Binding IsPauseed}" OnText="暂停" OffText="" Margin="10 5"/>-->
+                                    <CheckBox Content="显示目标ID Tag" IsChecked="{Binding DisplayConfig.ShowTargetTag}" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                                </WrapPanel>
+                                <WrapPanel VerticalAlignment="Center" Margin="10 10">
+                                    <TextBlock Text="X范围:" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.XMin, UpdateSourceTrigger=PropertyChanged}" Width="46" Margin="0,0,3,0"/>
+                                    <TextBlock Text="~" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.XMax, UpdateSourceTrigger=PropertyChanged}" Width="46" Margin="0,0,10,0"/>
+
+                                    <TextBlock Text="Y范围:" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.YMin, UpdateSourceTrigger=PropertyChanged}" Width="46" Margin="0,0,3,0"/>
+                                    <TextBlock Text="~" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.YMax, UpdateSourceTrigger=PropertyChanged}" Width="46" Margin="0,0,10,0"/>
+
+                                    <TextBlock Text="步长(X/Y):" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.XStep, UpdateSourceTrigger=PropertyChanged}" Width="40" Margin="0,0,3,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.YStep, UpdateSourceTrigger=PropertyChanged}" Width="40" Margin="0,0,10,0"/>
+
+                                    <TextBlock Text="刻度补偿(X/Y):" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.XTickValueCompensation, UpdateSourceTrigger=PropertyChanged}" Width="42" Margin="0,0,3,0"/>
+                                    <TextBox Text="{Binding DisplayConfig.YTickValueCompensation, UpdateSourceTrigger=PropertyChanged}" Width="42"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Padding="10" BorderBrush="#334155" CornerRadius="8" Background="#1e293b">
+                            <view:RadarDrawingVisualControl x:Name="RadarView"
+                                         Config="{Binding DisplayConfig}"
+                                         TargetsSource="{Binding Targets}"
+                                         SelectedTargetId="{Binding SelectedTargetId, Mode=TwoWay}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+            </TabItem>
+            <TabItem Header="AI 聊天吧" >
+                <Grid >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="60"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 顶部标题栏 -->
+                    <Border Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="20,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="当前模型： " FontSize="22" FontWeight="Bold" Foreground="#4285F4"/>
+                            <ComboBox ItemsSource="{Binding ModelItems}" SelectedItem="{Binding SelectedModel}" Style="{StaticResource ModernComboBox}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 聊天消息列表 -->
+                    <ScrollViewer x:Name="ChatScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+                        <ItemsControl x:Name="ChatItemsControl" ItemsSource="{Binding MsgItems}">
+                            <!-- 关键：强制让列表的每一行在水平方向占满整个 ScrollViewer 宽度 -->
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- 外层容器：控制整行靠左（AI）还是靠右（User） -->
+                                    <Grid Margin="0,8" HorizontalAlignment="Stretch">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="HorizontalAlignment" Value="Left"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                        <!-- 用户头像样式 -->
-                                                        <Setter Property="Background" Value="#67C23A"/>
+                                                        <Setter Property="HorizontalAlignment" Value="Right"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Border.Style>
-                                        <!-- 头像文字：AI 或 Me -->
-                                        <TextBlock Text="{Binding IsUser, Converter={StaticResource UserToAvatarConverter}}" 
+                                        </Grid.Style>
+
+                                        <!-- 聊天卡片主体：头像 + 气泡 -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="FlowDirection" Value="LeftToRight"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                            <!-- 用户消息：气泡在左，头像在右 -->
+                                                            <Setter Property="FlowDirection" Value="RightToLeft"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+
+                                            <!-- 虚拟头像 -->
+                                            <Border Width="38" Height="38" CornerRadius="19" VerticalAlignment="Top" Margin="8,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <!-- AI 头像默认样式 -->
+                                                        <Setter Property="Background" Value="#2D8CF0"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                                <!-- 用户头像样式 -->
+                                                                <Setter Property="Background" Value="#67C23A"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <!-- 头像文字：AI 或 Me -->
+                                                <TextBlock Text="{Binding IsUser, Converter={StaticResource UserToAvatarConverter}}" 
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" 
                                                    Foreground="White" FontWeight="Bold" FontSize="12"/>
-                                    </Border>
+                                            </Border>
 
-                                    <!-- 气泡内容框 -->
-                                    <Border Padding="12,10" CornerRadius="10" HorizontalAlignment="Left" Width="960">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <!-- AI 气泡：浅灰白背景，左侧 -->
-                                                <Setter Property="Background" Value="#F4F6F8"/>
-                                                <Setter Property="BorderBrush" Value="#E4E7ED"/>
-                                                <Setter Property="BorderThickness" Value="1"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                        <!-- 用户气泡：科技蓝背景，右侧 -->
-                                                        <Setter Property="Background" Value="#D9ECFF"/>
-                                                        <Setter Property="BorderBrush" Value="#B3D8FF"/>
+                                            <!-- 气泡内容框 -->
+                                            <Border Padding="12,10" CornerRadius="10" HorizontalAlignment="Left" Width="960">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <!-- AI 气泡：浅灰白背景，左侧 -->
+                                                        <Setter Property="Background" Value="#F4F6F8"/>
+                                                        <Setter Property="BorderBrush" Value="#E4E7ED"/>
                                                         <Setter Property="BorderThickness" Value="1"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                                <!-- 用户气泡：科技蓝背景，右侧 -->
+                                                                <Setter Property="Background" Value="#D9ECFF"/>
+                                                                <Setter Property="BorderBrush" Value="#B3D8FF"/>
+                                                                <Setter Property="BorderThickness" Value="1"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
 
-                                        <!-- 使用 MdXaml 渲染 Markdown / 代码块 -->
-                                        <md:MarkdownScrollViewer Markdown="{Binding Content}" 
+                                                <!-- 使用 MdXaml 渲染 Markdown / 代码块 -->
+                                                <md:MarkdownScrollViewer Markdown="{Binding Content}" 
                                                                  Background="Transparent"
                                                                  Foreground="Black"
                                                                  HorizontalAlignment="Stretch"
@@ -325,53 +771,55 @@
                                                                  VerticalScrollBarVisibility="Disabled"
                                                                  HorizontalScrollBarVisibility="Auto"
                                                                  FontSize="14"/>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                    <!--<ItemsPanelTemplate>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                            <!--<ItemsPanelTemplate>
                         <VirtualizingStackPanel IsVirtualizing="True" 
                                     VirtualizationMode="Standard" 
                                     Orientation="Vertical"/>
                     </ItemsPanelTemplate>-->
-                </ItemsControl>
-            </ScrollViewer>
+                        </ItemsControl>
+                    </ScrollViewer>
 
-            <!-- 底部输入区域 -->
-            <Border Grid.Row="2" Background="White" CornerRadius="26" Margin="40,10,40,24" Padding="16,8" BorderBrush="#DFE1E5" BorderThickness="1">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="InputTextBox" Grid.Column="0" BorderThickness="0" Background="Transparent" 
+                    <!-- 底部输入区域 -->
+                    <Border Grid.Row="2" Background="White" CornerRadius="26" Margin="40,10,40,24" Padding="16,8" BorderBrush="#DFE1E5" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="InputTextBox" Grid.Column="0" BorderThickness="0" Background="Transparent" 
                          FontSize="15" VerticalContentAlignment="Center" AcceptsReturn="True" MaxHeight="100"
                          Text="{Binding ReqMessage.Content}"
                          TextWrapping="Wrap" KeyDown="InputTextBox_KeyDown"/>
-                    <Button x:Name="SendButton" Grid.Column="1" Content="➤" Width="38" Height="38" Margin="8,0,0,0"
+                            <Button x:Name="SendButton" Grid.Column="1" Content="➤" Width="38" Height="38" Margin="8,0,0,0"
                             Cursor="Hand" Background="#1A73E8" Foreground="White" FontSize="16" BorderThickness="0" 
                             Visibility="{Binding IsEnableBtn,Converter={StaticResource BoolToVisibilityConverter},ConverterParameter='Inverse'}"
                             Command="{Binding SendMessageCommand}" CommandParameter="{Binding ReqMessage.Content}">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="19"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="19"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
 
-                    <Button x:Name="StopButton" Grid.Column="1" Content="⏹️" Width="38" Height="38" Margin="8,0,0,0"
+                            <Button x:Name="StopButton" Grid.Column="1" Content="⏹️" Width="38" Height="38" Margin="8,0,0,0"
                             Cursor="Hand" Background="#1A73E8" Foreground="White" FontSize="16" BorderThickness="0" 
                             Visibility="{Binding IsEnableBtn,Converter={StaticResource BoolToVisibilityConverter}}"
                             Command="{Binding SendMessageCommand}" CommandParameter="{Binding ReqMessage.Content}">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="19"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="19"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                        </Grid>
+                    </Border>
                 </Grid>
-            </Border>
-        </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </control:CustomWindow>

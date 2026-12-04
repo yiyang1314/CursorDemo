@@ -323,11 +323,19 @@ if not exist "%ROOT%\JDCloudChat\bin\Release\JDCloudChat.exe" (
 )
 if exist "%JD_PUBLISH%" rmdir /s /q "%JD_PUBLISH%"
 mkdir "%JD_PUBLISH%" >nul 2>nul
-copy /y "%ROOT%\JDCloudChat\bin\Release\JDCloudChat.exe" "%JD_PUBLISH%\" >nul
-if exist "%ROOT%\JDCloudChat\bin\Release\JDCloudChat.exe.config" copy /y "%ROOT%\JDCloudChat\bin\Release\JDCloudChat.exe.config" "%JD_PUBLISH%\" >nul
-for %%F in ("%ROOT%\JDCloudChat\bin\Release\*.dll") do if exist "%%~fF" copy /y "%%~fF" "%JD_PUBLISH%\" >nul
+rem  Copy the whole Release output (exe / config / dll, plus README.md and the XAML/CS
+rem  files shown by MarkdownViewer / CodeViewer) and skip debug symbols.
+robocopy "%ROOT%\JDCloudChat\bin\Release" "%JD_PUBLISH%" /E /XF *.pdb /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 (
+    echo [ERROR] Failed to stage JDCloudChat payload.
+    exit /b 9
+)
 if not exist "%JD_PUBLISH%\AyuUI.Controll.dll" (
     echo [ERROR] JDCloudChat payload is missing AyuUI.Controll.dll.
+    exit /b 9
+)
+if not exist "%JD_PUBLISH%\README.md" (
+    echo [ERROR] JDCloudChat payload is missing README.md.
     exit /b 9
 )
 if not exist "%JD_RELEASE%" mkdir "%JD_RELEASE%"
@@ -409,6 +417,9 @@ for %%F in ("%RELEASE%\%NAME%.msi") do if %%~zF LEQ 0 (
     exit /b 7
 )
 echo [OK] Created %RELEASE%\%NAME%.msi
+rem  WiX also emits a private payload copy folder named after OutputName next to the MSI;
+rem  it is an intermediate artifact, so remove it to keep Release clean.
+if exist "%RELEASE%\%NAME%" rmdir /s /q "%RELEASE%\%NAME%"
 
 :pack_jd_msi
 rem ---------- 7.5) package JDCloudChat MSI via WiX Toolset 5: Release\JDCloudChat_V<version>.msi ----------
@@ -432,6 +443,9 @@ for %%F in ("%JD_RELEASE%\%JD_NAME%.msi") do if %%~zF LEQ 0 (
     exit /b 11
 )
 echo [OK] Created %JD_RELEASE%\%JD_NAME%.msi
+rem  WiX also emits a private payload copy folder named after OutputName next to the MSI;
+rem  it is an intermediate artifact, so remove it to keep Release clean.
+if exist "%JD_RELEASE%\%JD_NAME%" rmdir /s /q "%JD_RELEASE%\%JD_NAME%"
 
 :summary
 rem ---------- 8) clean temp staging folder ----------

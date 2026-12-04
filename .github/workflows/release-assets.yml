@@ -134,10 +134,11 @@ jobs:
           if (!(Test-Path "$out\JDCloudChat.exe")) { throw "Missing $out\JDCloudChat.exe" }
           if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
           New-Item $stage -ItemType Directory -Force | Out-Null
-          Copy-Item "$out\JDCloudChat.exe" $stage -Force
-          if (Test-Path "$out\JDCloudChat.exe.config") { Copy-Item "$out\JDCloudChat.exe.config" $stage -Force }
-          Copy-Item "$out\*.dll" $stage -Force
+          # Copy the full output except debug symbols: MarkdownViewer/CodeViewer need
+          # README.md and the shipped XAML/CS files alongside the exe.
+          Copy-Item "$out\*" $stage -Recurse -Force -Exclude *.pdb
           if (!(Test-Path (Join-Path $stage 'AyuUI.Controll.dll'))) { throw 'JDCloudChat payload is missing AyuUI.Controll.dll' }
+          if (!(Test-Path (Join-Path $stage 'README.md'))) { throw 'JDCloudChat payload is missing README.md' }
           New-Item 'Release' -ItemType Directory -Force | Out-Null
           Compress-Archive -Path "$stage\*" -DestinationPath "Release\JDCloudChat_V$v.zip" -CompressionLevel Optimal
           if (!(Test-Path "Release\JDCloudChat_V$v.zip")) { throw 'JDCloudChat ZIP creation failed' }
@@ -227,6 +228,7 @@ jobs:
           if ($cwNames -contains 'JDCloudChat.exe') { throw 'CursorWpf ZIP contains JDCloudChat.exe' }
           if ($jdNames -contains 'CursorWpf.exe') { throw 'JDCloudChat ZIP contains CursorWpf.exe' }
           if ($jdNames -notcontains 'AyuUI.Controll.dll') { throw 'JDCloudChat ZIP is missing AyuUI.Controll.dll' }
+          if ($jdNames -notcontains 'README.md') { throw 'JDCloudChat ZIP is missing README.md' }
           Get-ChildItem 'Release' -Recurse -File -Include *.zip,*.exe,*.msi,*.nupkg |
             Sort-Object FullName | Format-Table Name,Length
       - name: Upload workflow artifact

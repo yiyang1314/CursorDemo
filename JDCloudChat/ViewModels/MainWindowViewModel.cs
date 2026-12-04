@@ -7,6 +7,7 @@ using AyuUI.Controll.IOC.Simple;
 using AyuUI.Controll.Messaging;
 using AyuUI.Controll.Toasts;
 using AyuUI.Controll.ViewModels;
+using JDCloudChat.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
@@ -25,10 +26,13 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Xml.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace JDCloudChat.ViewModels
 {
@@ -36,11 +40,18 @@ namespace JDCloudChat.ViewModels
     public class MainWindowViewModel: ViewModelBase
     {
         private ChatMessageUI mMessage =new ChatMessageUI();
-
         public ChatMessageUI UIMessage
         {
             get { return mMessage ; }
             set { SetProperty(ref mMessage, value); }
+        }
+
+        private DeviceSettings settings;
+
+        public DeviceSettings DeviceSetting
+        {
+            get { return settings; }
+            set { SetProperty(ref settings , value); }
         }
 
         private ChatMessageUI mreqMessage = new ChatMessageUI();
@@ -73,7 +84,13 @@ namespace JDCloudChat.ViewModels
             set { SetProperty(ref _selectedMenuItem, value); }
         }
         public RelayCommand ToggleThemeCommand { get; set; }
+        public RelayCommand ToggleLanguageCommand { get; set; }
+        public RelayCommand HelpCommand { get; set; }
+        public RelayCommand SettingCommand { get; set; }
+        public RelayCommand ToggleSidebarCommand { get; set; }
+
         public RelayCommand<string> CopyCommand { get; set; }
+        public RelayCommand<string> BtnCommand { get; set; }
         public RelayCommand StopCommand { get; set; }
         public AsyncRelayCommand<string> SendMessageCommand { get; set; }
         private Visibility  sideHide = Visibility.Visible;
@@ -83,7 +100,7 @@ namespace JDCloudChat.ViewModels
             get { return sideHide; }
             set { SetProperty(ref sideHide, value); }
         }
-
+        public ChartViewModel ChartVM { get; set; } = new ChartViewModel();
         private bool mIsEnableBtn = false;
 
         public bool IsEnableBtn
@@ -92,6 +109,11 @@ namespace JDCloudChat.ViewModels
             set { SetProperty(ref mIsEnableBtn, value); }
         }
         private CancellationTokenSource cancellationToken;
+        public ObservableCollection<StepModel> Steps { get; set; }
+
+        public RadarViewModel RadarVM { get; set; } = new RadarViewModel();
+
+        public DbcModel DbcVM{ get; set; } = new DbcModel();
         public MainWindowViewModel(AyuMessenger messenger)
         {
             this.messenger = messenger;
@@ -116,26 +138,108 @@ namespace JDCloudChat.ViewModels
             };
             UIMessage = new ChatMessageUI { Role = "user", Content = "" };
             SelectedModel = ModelItems.FirstOrDefault();
-            ToggleThemeCommand = new RelayCommand(Show);
+            ToggleThemeCommand = new RelayCommand(() => AyuMessageBox.Confirm("是否主题？"));
+            SettingCommand = new RelayCommand(()=>AyuMessageBox.Input("是否修改设置？"));
+            HelpCommand = new RelayCommand(() => AyuMessageBox.Error("打开帮助文档？"));
+            ToggleSidebarCommand = new RelayCommand(Show);
+            ToggleLanguageCommand = new RelayCommand(() => AyuMessageBox.Info("是否切换语言？"));
             IsEnableBtn = true;
             SendMessageCommand = new AsyncRelayCommand<string>(SendMessageAsync);
+            BtnCommand = new RelayCommand<string>((msg) => ExecuteBtn(msg));
             CopyCommand = new RelayCommand<string>((msg) => {
                 if (!string.IsNullOrEmpty(msg))
                 {
                     Clipboard.SetText(msg);
                 }
+                var notify = new NotificationWindow("新消息提醒", "后台数据同步已完成，点击查看详情。");
+                notify.Show();
             });
             StopCommand = new RelayCommand(() =>
             {
                 IsEnableBtn = false;
                 cancellationToken?.Cancel();
             });
+
+            DeviceSetting = new DeviceSettings();
+            IsEnableBtn = true;
+            Steps = new ObservableCollection<StepModel>()
+            {
+                new StepModel { Title = "选择文件", IconData = Geometry.Parse("M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"), Status = StepStatus.Finish },
+                new StepModel { Title = "上传",     IconData = Geometry.Parse("M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"), Status = StepStatus.Process },
+                new StepModel { Title = "完成",     IconData = Geometry.Parse("M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"), Status = StepStatus.Wait },
+            };
         }
 
+        private void ExecuteBtn(string tag)
+        {
+            switch (tag)
+            {
+                case "Drawer":
+                case "LeftDrawer":
+                    IsEnableBtn = !IsEnableBtn;
+                //    OverlayService.ShowDrawer(BuildDrawerContent("左侧抽屉（Left）"), DrawerPlacement.Left);
+                //    break;
+                //case "RightDrawer":
+                //    OverlayService.ShowDrawer(BuildDrawerContent("右侧抽屉（Right）"), DrawerPlacement.Right);
+                //    break;
+                //case "TopDrawer":
+                //    OverlayService.ShowDrawer(BuildDrawerContent("顶部抽屉（Top）"), DrawerPlacement.Top);
+                //    break;
+                //case "BottomDrawer":
+                //    OverlayService.ShowDrawer(BuildDrawerContent("底部抽屉（Bottom）"), DrawerPlacement.Bottom);
+                //    break;
+                //case "Dialog":
+                //    OverlayService.ShowDialog(BuildSimpleDialog("File 操作", "点击了 SplitButton 左侧主按钮。"));
+                    break;
+                default:
+                    break;
+            }
+        }
+        private UIElement BuildSimpleDialog(string title, string message)
+        {
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 10) });
+            panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18) });
+
+            var okBtn = new System.Windows.Controls.Button
+            {
+                Content = "确定",
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Padding = new Thickness(16, 6, 16, 6)
+            };
+            okBtn.Command = new RelayCommand(() =>AyuToast.Info("微信提示", "微信提示"));
+            panel.Children.Add(okBtn);
+            return panel;
+        }
+
+        private UIElement BuildDrawerContent(string title)
+        {
+            var dock = new DockPanel { Margin = new Thickness(18) };
+            var closeBtn = new System.Windows.Controls.Button
+            {
+                Content = "关闭抽屉",
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Padding = new Thickness(12, 6, 12, 6)
+            };
+            closeBtn.Command = new RelayCommand(() => AyuToast.Warning("微信提示", "微信提示"));
+
+            DockPanel.SetDock(closeBtn, Dock.Bottom);
+            dock.Children.Add(closeBtn);
+            dock.Children.Add(new TextBlock
+            {
+                Text = title,
+                FontSize = 16,
+                FontWeight = FontWeights.Bold
+            });
+            return dock;
+        }
         private void Show()
         {
             SideVisibied = SideVisibied == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;  
-            AyuToast.Info("侧边栏已切换");
+            AyuToast.Info("侧边栏已切换","info",20,ToastPosition.BottomRight);
+            AyuToast.Error("侧边栏已切换", "info", 20, ToastPosition.BottomRight);
+            AyuToast.Warning("侧边栏已切换", "info", 20, ToastPosition.BottomRight);
+            AyuToast.Success("侧边栏已切换", "info", 20, ToastPosition.BottomRight);
         }
 
         private void SendMessage(string msg)
@@ -364,5 +468,21 @@ namespace JDCloudChat.ViewModels
         public Visibility UserVisibility => Role == "user" ? Visibility.Visible : Visibility.Collapsed;
 
 
+    }
+
+    // 业务 Model
+    public class DeviceSettings : ViewModelBase
+    {
+        private string _deviceName = "Sensor-A01";
+        private bool _isActive = true;
+        private int _baudRate = 9600;
+        private double _threshold = 24.5;
+        private DrawerPlacement _mode = DrawerPlacement.Bottom;
+
+        public string DeviceName { get => _deviceName; set => SetProperty(ref _deviceName, value); }
+        public bool IsActive { get => _isActive; set => SetProperty(ref _isActive, value); }
+        public int BaudRate { get => _baudRate; set => SetProperty(ref _baudRate, value); }
+        public double Threshold { get => _threshold; set => SetProperty(ref _threshold, value); }
+        public DrawerPlacement Mode { get => _mode; set => SetProperty(ref _mode, value); }
     }
 }
