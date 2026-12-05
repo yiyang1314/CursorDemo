@@ -15,7 +15,7 @@
     <RootNamespace>AyuUI.Controll</RootNamespace>
     <AssemblyName>AyuUI.Controll</AssemblyName>
 	<!-- 屏蔽特定警告：1591(XML注释), 8601/8618(空引用), 0108(隐藏继承成员) -->
-	<NoWarn>$(NoWarn);1591;8601;8618;0108;0219;8632;0168</NoWarn>
+	<NoWarn>$(NoWarn);1591;8601;8602;8603;8625;8618;0108;0219;8632;0168</NoWarn>
 
 	<!-- 或者如果您不需要生成 XML 文档，直接关掉它，CS1591 就全没了 -->
 	<GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -31,7 +31,7 @@
     <!-- 1. NuGet 基础元数据配置                     -->
     <!-- ========================================== -->
     <PackageId>AyuUI.Controll</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <!-- 每次更新迭代时升级版本号，如 1.0.1 -->
     <Authors>yiyangyu</Authors>
     <Company>AyuStudio</Company>

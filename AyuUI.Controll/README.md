@@ -2,9 +2,17 @@
 
 > 面向 WPF 桌面应用的轻量 UI 组件库：提供窗口外壳（CustomWindow / BaseWindow）、导航与状态控件、数据可视化、代码/Markdown/图片预览、Toast 与 MessageBox、IOC 容器、消息总线、MVVM 基础设施与一组通用 Helpers。
 
-本文档与仓库内源码逐项对照，示例均可直接复制到 WPF 工程使用。随仓库附带的 `JDCloudChat` 宿主工程内置了一个「AyuUI 控件库」Gallery 页面（左侧搜索 + Custom/Basic 分类 + 控件列表，右侧 Sample / Xaml / CSharp 页签），可直接运行查看全部示例。
+**文档范围**：本文档是控件库参考，覆盖安装引用、主题接入、控件属性/API、基础设施与库级排障。示例均可直接复制到 WPF 工程。
 
+- 可运行的 Gallery 示例、界面操作与 26 个示例说明：[JDCloudChat/README.md](../JDCloudChat/README.md)
+- 仓库结构、构建、安装包与 CI：[根 README](../README.md)
 
+**阅读路径**：
+
+- 第 1–4 节：定位、目标框架、引用方式、主题接入；
+- 第 5–14 节：窗口、导航、反馈、布局、数据可视化与开发者工具控件；
+- 第 15–17 节：MVVM、Helpers、命名空间对照；
+- 第 18 节：常见编译与运行问题。
 
 ---
 
@@ -12,12 +20,12 @@
 
 AyuUI.Controll 是一个**类库**（`OutputType=Library`），解决 WPF 应用里重复度最高的一层：
 
-- 统一窗口外观与标题栏交互（三种标题栏风格的 `CustomWindow`、经典样式的 `BaseWindow`）；
+- 统一窗口外观与标题栏交互（四种标题栏风格的 `CustomWindow`、经典样式的 `BaseWindow`）；
 - 常用交互控件（导航菜单、开关、状态指示灯、步骤条、抽屉、徽章、卡片、属性编辑器、图片预览）；
 - 开发者工具型控件（代码块预览 `CodeViewer`、Markdown 阅读/编辑 `MarkdownViewer`、内置 150+ 矢量图标）；
 - 应用级基础设施（IOC 容器与注解、消息总线、Toast、MessageBox、MVVM 基类、Helpers）。
 
-不包含业务逻辑，也不强制 MVVM 框架；里程碑式的约束是：**所有控件都通过资源字典 `Themes/GenericTheme.xaml` 提供隐式样式**，宿主只需合并主题即可获得一致外观。
+不包含业务逻辑，也不强制 MVVM 框架；核心约束是：**所有控件都通过资源字典 `Themes/GenericTheme.xaml` 提供隐式样式**，宿主只需合并主题即可获得一致外观。
 
 ### 1.1 能力速览
 
@@ -40,7 +48,7 @@ AyuUI.Controll 是一个**类库**（`OutputType=Library`），解决 WPF 应用
 <TargetFrameworks>net48;net6.0-windows;net8.0-windows</TargetFrameworks>
 <UseWPF>true</UseWPF>
 <LangVersion>latest</LangVersion>
-<Version>1.0.1</Version>
+<Version>1.0.2</Version>
 ```
 
 | 目标框架 | 适用宿主 | 条件编译符号 | 差异说明 |
@@ -68,15 +76,15 @@ NuGet 依赖（按框架条件引入）：
 构建流程会产出 `AyuUI.Controll.<version>.nupkg`（版本取 csproj `<Version>`）。放入本地源或私有 feed 后：
 
 ```powershell
-nuget install AyuUI.Controll -Version 1.0.0 -OutputDirectory packages
+nuget install AyuUI.Controll -Version 1.0.2 -OutputDirectory packages
 # 或
-dotnet add package AyuUI.Controll --version 1.0.0
+dotnet add package AyuUI.Controll --version 1.0.2
 ```
 
 SDK 风格工程：
 
 ```xml
-<PackageReference Include="AyuUI.Controll" Version="1.0.0" />
+<PackageReference Include="AyuUI.Controll" Version="1.0.2" />
 ```
 
 ### 3.2 packages.config（.NET Framework 传统工程）
@@ -85,7 +93,7 @@ SDK 风格工程：
 
 ```xml
 <packages>
-  <package id="AyuUI.Controll" version="1.0.0" targetFramework="net48" />
+  <package id="AyuUI.Controll" version="1.0.2" targetFramework="net48" />
 </packages>
 ```
 
@@ -99,7 +107,7 @@ nuget restore YourApp\packages.config -PackagesDirectory packages
 
 ```xml
 <Reference Include="AyuUI.Controll">
-  <HintPath>..\packages\AyuUI.Controll.1.0.0\lib\net48\AyuUI.Controll.dll</HintPath>
+  <HintPath>..\packages\AyuUI.Controll.1.0.2\lib\net48\AyuUI.Controll.dll</HintPath>
 </Reference>
 ```
 
@@ -354,12 +362,24 @@ AyuToast.Success("文件已保存");
 </control:CodeViewer>
 ```
 
-**文件解析规则**（`LocalFileResolver`）：先按当前工作目录解析；失败则尝试程序所在目录；再逐级向上查找父目录。因此 `./MainWindow.xaml` 在开发期（bin 下运行）与发布目录（先 `Copy` 源文件到输出目录）都能命中。建议相对路径统一用 `./` 开头，或在 csproj 中把被展示的源文件复制到输出目录：
+**文件解析规则**（`LocalFileResolver`）：先按当前工作目录解析；失败则尝试程序所在目录；再逐级向上查找父目录。`FilePath` 适合开发期快速引用工程文件。
+
+发布或正式构建建议把源码作为**嵌入资源**打包，运行期读取后赋给 `Code`，避免在输出目录留下 `.xaml` / `.cs`：
 
 ```xml
-<Target Name="CopySourceForCodeViewer" AfterTargets="Build">
-    <Copy SourceFiles="Views\AyuIconExample.xaml" DestinationFolder="$(OutDir)Views" SkipUnchangedFiles="true" />
-</Target>
+<ItemGroup>
+  <EmbeddedResource Include="Views\MainWindow.xaml">
+    <LogicalName>MyApp.Sources.MainWindow.xaml</LogicalName>
+  </EmbeddedResource>
+</ItemGroup>
+```
+
+```csharp
+using (var stream = typeof(App).Assembly.GetManifestResourceStream("MyApp.Sources.MainWindow.xaml"))
+using (var reader = new StreamReader(stream))
+{
+    item.Code = reader.ReadToEnd();
+}
 ```
 
 > 若某个页面不需要 Sample/源码 Tab（例如纯画廊页），不要用 CodeViewer 包裹页面内容——否则会额外出现 Sample/Xaml/CSharp 三个页签。
@@ -797,15 +817,11 @@ public ObservableCollection<ChartDataPoint> DataPoints { get; } = new()
 
 > 追加数据只需要向 `ObservableCollection` 执行 `Add`，控件会自动刷新并保留当前选中项。
 
-### 14.11 控件库 Gallery 示例
+### 14.11 可运行示例
 
-`JDCloudChat` 工程中的 `Views/AyuGalleryView.xaml` 按「左侧搜索 + Custom/Basic 分类 + 控件列表，右侧 Sample / Xaml / CSharp 页签」实现了本文档所有控件的可运行示例：
+完整可运行示例位于仓库内的 `JDCloudChat` 宿主工程：左侧搜索 + Custom/Basic 分类 + 控件列表，右侧 Sample / Xaml / CSharp 三个页签分别展示实时效果、真实模板源码和对应 C# 用法。
 
-- 左侧列表由 `AyuGalleryViewModel` 提供，`SearchText` 实时过滤；
-- `Custom` 展示 AyuUI 自定义控件，`Basic` 展示经过主题统一的基础控件；
-- 右侧 `Sample` 页签为实时可交互示例，`Xaml` / `CSharp` 页签显示对应源码（`SyntaxCodeBox` 语法高亮）。
-
-启动 JDCloudChat 后，在主窗口的「控件库」页签中即可打开 Gallery。
+运行方式、26 个示例的演示内容与 Gallery 操作见 [JDCloudChat/README.md](../JDCloudChat/README.md)。
 
 ---
 
@@ -973,8 +989,8 @@ xmlns:ioc="clr-namespace:AyuUI.Controll.IOC;assembly=AyuUI.Controll"
 现象：Tab 存在但内容为空。
 排查：
 
-1. `FilePath` 是否指向真实文件——解析顺序为「当前工作目录 → 程序目录 → 逐级父目录」；
-2. 文件是否随发布分发——发布场景需把被展示的 `.xaml/.cs` 复制到输出目录（参见第 7 节 `CopySourceForCodeViewer`）；
+1. 源码项是否设置了 `Code`，或 `FilePath` 是否指向真实文件——`FilePath` 的解析顺序为「当前工作目录 → 程序目录 → 逐级父目录」；
+2. 发布/构建场景建议使用嵌入资源并在运行期读取后赋给 `Code`，不要依赖输出目录中的源文件（参见第 7 节）；
 3. `Language` 是否设置正确（`Xaml` / `CSharp` / `PlainText`），否则语法高亮不生效但不影响文本显示。
 
 ### 18.4 MarkdownViewer 正文空白

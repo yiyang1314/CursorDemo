@@ -1,32 +1,71 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <script type="text/javascript">
-        window.setBody = function (html) {
-        try {
-        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-        document.body.innerHTML = html;
-        window.scrollTo(0, y);
-        } catch (e) {
-        document.body.innerHTML = '<pre>' + e.message + '</pre>';
-        }
-        };
+        (function () {
+            function normalizeTheme(name) {
+                var key = String(name || "").toLowerCase().replace(/[\s_\-]+/g, "");
+                if (key.indexOf("eyesgreen") === 0) return "theme-eyes-green";
+                if (key.indexOf("vue") === 0) return "theme-vue";
+                return "theme-mo";
+            }
+
+            function applyThemeClass(cls) {
+                var body = document.body;
+                if (!body) return;
+                var rest = (" " + body.className + " ")
+                    .replace(/\s+theme-[a-z\-]+\s+/g, " ")
+                    .replace(/^\s+|\s+$/g, "");
+                body.className = rest ? rest + " " + cls : cls;
+            }
+
+            window.currentTheme = "theme-mo";
+            window.__pendingTheme = null;
+
+            // 宿主调用：Preview.InvokeScript("setTheme", new object[] { "Mo" })
+            // 支持 Mo / MO / Vue / Eyes Green / EyesGreen / Eyes Green Dark 等写法
+            window.setTheme = function (name) {
+                var cls = normalizeTheme(name);
+                window.currentTheme = cls;
+                if (document.body) {
+                    applyThemeClass(cls);
+                    window.__pendingTheme = null;
+                } else {
+                    window.__pendingTheme = cls;
+                }
+                return cls;
+            };
+
+            window.setBody = function (html) {
+                try {
+                    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+                    document.body.innerHTML = html;
+                    if (window.__pendingTheme) {
+                        applyThemeClass(window.__pendingTheme);
+                        window.__pendingTheme = null;
+                    } else if (!/(^|\s)theme-(mo|vue|eyes-green)(\s|$)/.test(document.body.className)) {
+                        applyThemeClass(window.currentTheme || "theme-mo");
+                    }
+                    window.scrollTo(0, y);
+                } catch (e) {
+                    document.body.innerHTML = "<pre>" + e.message + "</pre>";
+                }
+            };
+        })();
     </script>
     <style>
+        /* ==================== 通用排版（三套主题共用） ==================== */
         html, body {
             margin: 0;
             padding: 0;
         }
 
         body {
-            font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
             font-size: 14px;
-            line-height: 1.6;
-            color: #24292F;
-            background: #FFFFFF;
-            padding: 16px 20px;
+            line-height: 1.75;
+            padding: 20px 26px;
             word-wrap: break-word;
         }
 
@@ -39,95 +78,22 @@
             }
 
         h1, h2, h3, h4, h5, h6 {
-            margin: 24px 0 16px;
+            margin: 1.5em 0 .6em;
             font-weight: 600;
-            line-height: 1.25;
-        }
-
-        h1 {
-            font-size: 2em;
-            border-bottom: 1px solid #D8DEE4;
-            padding-bottom: .3em;
-        }
-
-        h2 {
-            font-size: 1.5em;
-            border-bottom: 1px solid #D8DEE4;
-            padding-bottom: .3em;
-        }
-
-        h3 {
-            font-size: 1.25em;
-        }
-
-        h4 {
-            font-size: 1em;
-        }
-
-        h5 {
-            font-size: .875em;
-        }
-
-        h6 {
-            font-size: .85em;
-            color: #57606A;
+            line-height: 1.3;
         }
 
         p {
-            margin: 0 0 16px;
-        }
-
-        a {
-            color: #0969DA;
-            text-decoration: none;
-        }
-
-            a:hover {
-                text-decoration: underline;
-            }
-
-        strong {
-            font-weight: 600;
-        }
-
-        code {
-            font-family: Consolas, "Courier New", monospace;
-            font-size: 85%;
-            background: #F6F8FA;
-            padding: .2em .4em;
-            border-radius: 6px;
-        }
-
-        pre {
-            background: #F6F8FA;
-            padding: 16px;
-            overflow: auto;
-            border-radius: 6px;
-            line-height: 1.45;
-            margin: 0 0 16px;
-        }
-
-            pre code {
-                background: transparent;
-                padding: 0;
-                font-size: 100%;
-            }
-
-        blockquote {
-            margin: 0 0 16px;
-            padding: 0 1em;
-            color: #57606A;
-            background-color: #e9f4ff;
-            border-left: .25em solid #D0D7DE;
+            margin: 0 0 14px;
         }
 
         ul, ol {
             padding-left: 2em;
-            margin: 0 0 16px;
+            margin: 0 0 14px;
         }
 
         li + li {
-            margin-top: .25em;
+            margin-top: .3em;
         }
 
         li > p {
@@ -142,17 +108,7 @@
         }
 
         th, td {
-            border: 1px solid #D0D7DE;
             padding: 6px 13px;
-        }
-
-        th {
-            background: #F6F8FA;
-            font-weight: 600;
-        }
-
-        tr:nth-child(2n) td {
-            background: #F6F8FA;
         }
 
         img {
@@ -160,15 +116,8 @@
         }
 
         hr {
-            height: .25em;
-            padding: 0;
-            margin: 24px 0;
-            background: #D0D7DE;
             border: 0;
-        }
-
-        del {
-            color: #57606A;
+            margin: 22px 0;
         }
 
         ul.contains-task-list {
@@ -183,8 +132,395 @@
                 margin: 0 .2em .25em -1.4em;
                 vertical-align: middle;
             }
+
+        /* ==================== 主题 1：MO（白纸 · 深蓝表头 · 代码窗口） ==================== */
+        body.theme-mo {
+            font-family: "Cambria", "Georgia", "SimSun", "宋体", "Microsoft YaHei", serif;
+            color: #333A42;
+            background: #FFFFFF;
+            padding: 28px 34px;
+            line-height: 1.85;
+        }
+
+            body.theme-mo h1, body.theme-mo h2, body.theme-mo h3,
+            body.theme-mo h4, body.theme-mo h5, body.theme-mo h6 {
+                font-family: "Georgia", "Cambria", "SimSun", "宋体", "Microsoft YaHei", serif;
+                color: #1F3A52;
+                font-weight: 700;
+            }
+
+            body.theme-mo h1 {
+                font-size: 2.05em;
+                text-align: center;
+                letter-spacing: .06em;
+                margin: .2em 0 1.2em;
+                padding-bottom: .5em;
+                border-bottom: 1px solid #D9E2EC;
+            }
+
+            body.theme-mo h2 {
+                font-size: 1.55em;
+                padding-bottom: .3em;
+                border-bottom: 1px solid #E3EAF2;
+            }
+
+            body.theme-mo h3 {
+                font-size: 1.22em;
+                color: #1F4E79;
+            }
+
+            body.theme-mo h4, body.theme-mo h5 {
+                color: #2E4A63;
+            }
+
+            body.theme-mo h6 {
+                color: #7B8794;
+                font-weight: 400;
+            }
+
+            body.theme-mo strong {
+                color: #1F4E79;
+            }
+
+            body.theme-mo a {
+                color: #1F6FB2;
+                text-decoration: none;
+                border-bottom: 1px solid #B9D3EC;
+            }
+
+                body.theme-mo a:hover {
+                    border-bottom-color: #1F6FB2;
+                }
+
+            body.theme-mo code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 85%;
+                background: #E9F2FB;
+                color: #1F5C99;
+                border: 1px solid #CFE1F3;
+                border-radius: 5px;
+                padding: 1px 6px;
+            }
+
+            /* 代码块：深色代码窗口 + 红黄绿三色圆点 */
+            body.theme-mo pre {
+                position: relative;
+                background: #232B36;
+                color: #A8D5A2;
+                border: 0;
+                border-radius: 12px;
+                padding: 40px 18px 16px;
+                overflow: auto;
+                line-height: 1.6;
+                margin: 0 0 18px;
+                box-shadow: 0 6px 18px rgba(31, 41, 55, .18);
+            }
+
+                body.theme-mo pre:before {
+                    content: "";
+                    position: absolute;
+                    top: 14px;
+                    left: 16px;
+                    width: 11px;
+                    height: 11px;
+                    border-radius: 50%;
+                    background: #FF5F56;
+                    box-shadow: 19px 0 0 #FFBD2E, 38px 0 0 #27C93F;
+                }
+
+                body.theme-mo pre code {
+                    background: transparent;
+                    border: 0;
+                    padding: 0;
+                    color: #A8D5A2;
+                    font-size: 100%;
+                }
+
+            /* 引用：浅蓝底 + 左侧深蓝边框 */
+            body.theme-mo blockquote {
+                margin: 0 0 16px;
+                padding: 14px 18px;
+                background: #EDF3F9;
+                border-left: 5px solid #1F4E79;
+                border-radius: 6px;
+                color: #3C4A59;
+                font-style: normal;
+            }
+
+            /* 表格：深蓝表头高亮 + 浅色分隔线 */
+            body.theme-mo th, body.theme-mo td {
+                border: 1px solid #D8E2EC;
+            }
+
+            body.theme-mo th {
+                background: #1F4E79;
+                border-color: #2E5E8A;
+                color: #FFFFFF;
+                font-weight: 700;
+            }
+
+            body.theme-mo tr:nth-child(2n) td {
+                background: #F7FAFD;
+            }
+
+            body.theme-mo hr {
+                height: 2px;
+                background: #D8E2EC;
+            }
+
+            body.theme-mo del {
+                color: #8A96A3;
+            }
+
+        /* ==================== 主题 2：Vue（白底 · 绿色强调 · 深色代码窗口） ==================== */
+        body.theme-vue {
+            font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            color: #333333;
+            background: #FFFFFF;
+            padding: 24px 30px;
+            line-height: 1.75;
+        }
+
+            body.theme-vue h1, body.theme-vue h2, body.theme-vue h3,
+            body.theme-vue h4, body.theme-vue h5, body.theme-vue h6 {
+                color: #2C3E50;
+                font-weight: 600;
+            }
+
+            body.theme-vue h1 {
+                font-size: 2em;
+                padding-bottom: .35em;
+                border-bottom: 1px solid #EAECEF;
+            }
+
+            body.theme-vue h2 {
+                font-size: 1.5em;
+                padding-bottom: .3em;
+                border-bottom: 1px solid #EAECEF;
+            }
+
+            body.theme-vue h3 {
+                font-size: 1.22em;
+            }
+
+            body.theme-vue h4, body.theme-vue h5 {
+                color: #34495E;
+            }
+
+            body.theme-vue h6 {
+                color: #90A4AE;
+                font-weight: 400;
+            }
+
+            body.theme-vue strong {
+                color: #2C3E50;
+            }
+
+            body.theme-vue a {
+                color: #42B983;
+                font-weight: 600;
+                text-decoration: none;
+            }
+
+                body.theme-vue a:hover {
+                    text-decoration: underline;
+                }
+
+            /* 行内代码：浅灰底 + 暗红字 */
+            body.theme-vue code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 85%;
+                background: #F5F6F7;
+                color: #C0392B;
+                border: 1px solid #EAECEF;
+                border-radius: 3px;
+                padding: 1px 5px;
+            }
+
+            /* 代码块：深色代码窗口 + 红黄绿三色圆点 */
+            body.theme-vue pre {
+                position: relative;
+                background: #2B2B2B;
+                color: #D6DEE8;
+                border: 0;
+                border-radius: 8px;
+                padding: 38px 16px 16px;
+                overflow: auto;
+                line-height: 1.55;
+                margin: 0 0 18px;
+            }
+
+                body.theme-vue pre:before {
+                    content: "";
+                    position: absolute;
+                    top: 14px;
+                    left: 16px;
+                    width: 11px;
+                    height: 11px;
+                    border-radius: 50%;
+                    background: #FF5F56;
+                    box-shadow: 19px 0 0 #FFBD2E, 38px 0 0 #27C93F;
+                }
+
+                body.theme-vue pre code {
+                    background: transparent;
+                    border: 0;
+                    padding: 0;
+                    color: #D6DEE8;
+                    font-size: 100%;
+                }
+
+            /* 引用：浅灰底 + 绿色左边框 */
+            body.theme-vue blockquote {
+                margin: 0 0 16px;
+                padding: 12px 18px;
+                background: #F7F7F7;
+                border-left: 4px solid #42B983;
+                border-radius: 2px;
+                color: #4A4A4A;
+                font-style: normal;
+            }
+
+            /* 表格：绿色表头高亮 */
+            body.theme-vue th, body.theme-vue td {
+                border: 1px solid #E6EAEE;
+            }
+
+            body.theme-vue th {
+                background: #42B983;
+                border-color: #3AA76D;
+                color: #FFFFFF;
+                font-weight: 600;
+            }
+
+            body.theme-vue tr:nth-child(2n) td {
+                background: #FAFBFC;
+            }
+
+            body.theme-vue hr {
+                height: 1px;
+                background: #EAECEF;
+            }
+
+            body.theme-vue del {
+                color: #95A5A6;
+            }
+
+        /* ==================== 主题 3：Eyes Green（护眼豆沙绿 · 深绿文字） ==================== */
+        body.theme-eyes-green {
+            font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: #22402C;
+            background: #CCE8CF;
+            padding: 24px 30px;
+            line-height: 1.9;
+        }
+
+            body.theme-eyes-green h1, body.theme-eyes-green h2, body.theme-eyes-green h3,
+            body.theme-eyes-green h4, body.theme-eyes-green h5, body.theme-eyes-green h6 {
+                color: #1E4D2E;
+                font-weight: 600;
+            }
+
+            body.theme-eyes-green h1 {
+                font-size: 2em;
+                padding-bottom: .35em;
+                border-bottom: 2px solid #7FB98C;
+            }
+
+            body.theme-eyes-green h2 {
+                font-size: 1.5em;
+                padding-left: .55em;
+                border-left: 6px solid #5C9E6D;
+            }
+
+            body.theme-eyes-green h3 {
+                font-size: 1.22em;
+                color: #2E6B3F;
+            }
+
+            body.theme-eyes-green h4, body.theme-eyes-green h5 {
+                color: #33604B;
+            }
+
+            body.theme-eyes-green h6 {
+                color: #557A60;
+                font-weight: 400;
+            }
+
+            body.theme-eyes-green strong {
+                color: #17472A;
+            }
+
+            body.theme-eyes-green a {
+                color: #1C7A44;
+                text-decoration: none;
+                border-bottom: 1px solid #7FB98C;
+            }
+
+                body.theme-eyes-green a:hover {
+                    border-bottom-color: #1C7A44;
+                }
+
+            body.theme-eyes-green code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 85%;
+                background: #BCDDC2;
+                color: #1B4A2B;
+                border: 1px solid #9DCDA7;
+                border-radius: 3px;
+                padding: 1px 5px;
+            }
+
+            body.theme-eyes-green pre {
+                background: #DCEDDF;
+                border: 1px solid #A9D3B2;
+                border-left: 4px solid #5C9E6D;
+                border-radius: 5px;
+                padding: 14px 16px;
+                overflow: auto;
+                line-height: 1.6;
+                margin: 0 0 16px;
+            }
+
+                body.theme-eyes-green pre code {
+                    background: transparent;
+                    border: 0;
+                    padding: 0;
+                    color: #20402A;
+                    font-size: 100%;
+                }
+
+            body.theme-eyes-green blockquote {
+                margin: 0 0 16px;
+                padding: 10px 16px;
+                background: #D6EAD9;
+                border-left: 4px solid #7FB98C;
+                color: #3E6049;
+            }
+
+            body.theme-eyes-green th, body.theme-eyes-green td {
+                border: 1px solid #97C7A2;
+            }
+
+            body.theme-eyes-green th {
+                background: #A9D3B2;
+                color: #1E4029;
+            }
+
+            body.theme-eyes-green tr:nth-child(2n) td {
+                background: #D3E8D7;
+            }
+
+            body.theme-eyes-green hr {
+                height: 2px;
+                background: #8FC29B;
+            }
+
+            body.theme-eyes-green del {
+                color: #5C7A64;
+            }
     </style>
 </head>
-<body>
+<body class="theme-mo">
 </body>
 </html>

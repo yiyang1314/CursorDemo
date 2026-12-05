@@ -76,6 +76,17 @@ namespace AyuUI.Controll.Controls
             set => SetValue(ViewModeProperty, value);
         }
 
+        public static readonly DependencyProperty ThemeProperty =
+            DependencyProperty.Register(nameof(Theme), typeof(string), typeof(MarkdownViewer),
+                new PropertyMetadata("Mo", OnThemeChanged));
+
+        /// <summary>预览主题：Mo / Vue / Eyes Green。</summary>
+        public string Theme
+        {
+            get => (string)GetValue(ThemeProperty);
+            set => SetValue(ThemeProperty, value);
+        }
+
         // ================= 静态资源 =================
         private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
             .UseAdvancedExtensions()
@@ -209,6 +220,11 @@ namespace AyuUI.Controll.Controls
             viewer.UpdateToggleStates();
         }
 
+        private static void OnThemeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            ((MarkdownViewer)d).ApplyTheme();
+        }
+
         // ================= 事件 =================
         private void Editor_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -309,6 +325,20 @@ namespace AyuUI.Controll.Controls
         }
 
         // ================= 渲染 =================
+        private void ApplyTheme()
+        {
+            if (!_previewReady) return;
+
+            try
+            {
+                Preview.InvokeScript("setTheme", new object[] { Theme });
+            }
+            catch
+            {
+                // 页面尚未就绪时忽略，LoadCompleted 后会再次应用
+            }
+        }
+
         private void SchedulePreview()
         {
             _debounce.Stop();
@@ -349,6 +379,8 @@ namespace AyuUI.Controll.Controls
         private void OnPreviewLoadCompleted(object sender, NavigationEventArgs e)
         {
             _previewReady = true;
+
+            ApplyTheme();
 
             if (_pendingBodyHtml != null)
             {

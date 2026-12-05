@@ -100,6 +100,26 @@ namespace AyuUI.Controll.Dialogs
             });
         }
 
+
+        /// <summary>
+        /// 自定义弹框
+        /// </summary>
+        /// <param name="control"> 控件</param>
+        /// <param name="title">标题</param>
+        /// <returns></returns>
+        public static string? ShowDialog(System.Windows.Controls.Control control, string title = "关于")
+        {
+            return InvokeOnUI(() =>
+            {
+                var win = new AyuMessageWindow(MessageDialogType.Info, title, string.Empty);
+                win.ContentGrid.Children.Clear();
+                win.ContentGrid.Children.Add(control);
+                win.ShowDialog();
+                return win.IsConfirmed ? win.InputResult : null;
+            });
+        }
+
+
         private static void InvokeOnUI(Action action)
         {
             var dispatcher = Application.Current?.Dispatcher;
