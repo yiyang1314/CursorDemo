@@ -182,8 +182,11 @@ if exist "%PUBLISH%" (
     ping -n 2 127.0.0.1 >nul
     rmdir /s /q "%PUBLISH%"
 )
-if not exist "%PUBLISH%" mkdir "%PUBLISH%"
-if exist "%PUBLISH%" echo [WARN] Could not fully clear the Publish staging folder; existing files will be overwritten.
+if exist "%PUBLISH%" (
+    echo [WARN] Could not fully clear the Publish staging folder; existing files will be overwritten.
+) else (
+    mkdir "%PUBLISH%"
+)
 if not exist "%ROOT%\CursorWpf.App\bin\Release\CursorWpf.exe" (
     echo [ERROR] Release EXE not found: CursorWpf.App\bin\Release\CursorWpf.exe
     exit /b 4
