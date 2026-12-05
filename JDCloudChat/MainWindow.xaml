@@ -453,7 +453,7 @@
             <MenuItem Header="帮助(H)" >
                 <MenuItem Header="注册(N)" />
                 <MenuItem Header="文档(G)" />
-                <MenuItem Header="关于(P)" />
+                <MenuItem Header="关于(P)" Command="{Binding HelpCommand}" />
             </MenuItem>
         </Menu>
     </control:CustomWindow.TitleBarMenuContent>
@@ -477,7 +477,7 @@
             </TabItem>
             <TabItem Header="markdown" >
                 <control:MarkdownViewer x:Name="MdViewer"
-                             FileName="README.md"
+                             FileName="README.md" Theme="Mo" 
                              ViewMode="Both"/>
             </TabItem>
             <TabItem Header="代码块" >
@@ -487,11 +487,11 @@
                         <control:SourceCodeItem
                             Header="Xaml"
                             Language="Xaml"
-                            FilePath="./MainWindow.xaml" />
+                            Code="{x:Static view:GalleryEmbeddedSources.MainWindowXaml}" />
                         <control:SourceCodeItem
                             Header="CSharp"
                             Language="CSharp"
-                            FilePath="./MainWindow.xaml.cs" />
+                            Code="{x:Static view:GalleryEmbeddedSources.MainWindowCSharp}" />
                     </control:CodeViewer.SourceCodes>
 
                     <!-- 默认内容即为 Sample Tab 显示的实时界面效果 -->

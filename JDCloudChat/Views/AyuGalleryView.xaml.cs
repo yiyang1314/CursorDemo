@@ -4,7 +4,6 @@ using JDCloudChat.ViewModels;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -166,37 +165,9 @@ namespace JDCloudChat.Views
 
         private static string LoadGalleryXamlSource()
         {
-            if (_galleryXamlSource != null)
-                return _galleryXamlSource;
+            if (_galleryXamlSource == null)
+                _galleryXamlSource = GalleryEmbeddedSources.AyuGalleryViewXaml;
 
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string[] candidates =
-            {
-                Path.Combine(baseDir, "Views", "AyuGalleryView.xaml"),
-                Path.Combine(baseDir, "AyuGalleryView.xaml"),
-                Path.GetFullPath(Path.Combine(baseDir, "..", "..", "Views", "AyuGalleryView.xaml")),
-                Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "Views", "AyuGalleryView.xaml"))
-            };
-
-            foreach (string path in candidates)
-            {
-                try
-                {
-                    if (File.Exists(path))
-                    {
-                        _galleryXamlSource = File.ReadAllText(path);
-                        return _galleryXamlSource;
-                    }
-                }
-                catch (IOException)
-                {
-                }
-                catch (UnauthorizedAccessException)
-                {
-                }
-            }
-
-            _galleryXamlSource = string.Empty;
             return _galleryXamlSource;
         }
 

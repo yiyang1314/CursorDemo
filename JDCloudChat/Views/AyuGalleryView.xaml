@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:control="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
              xmlns:icon="clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll"
+             xmlns:views="clr-namespace:JDCloudChat.Views"
              mc:Ignorable="d"
              d:DesignHeight="760" d:DesignWidth="1100">
 
@@ -808,11 +809,11 @@ BorderBrush="#E0E0E0" BorderThickness="1,1,0,1" Padding="0">
                         <control:SourceCodeItem
                             Header="Xaml"
                             Language="Xaml"
-                            FilePath="../MainWindow.xaml" />
+                            Code="{x:Static views:GalleryEmbeddedSources.MainWindowXaml}" />
                         <control:SourceCodeItem
                             Header="CSharp"
                             Language="CSharp"
-                            FilePath="../MainWindow.xaml.cs" />
+                            Code="{x:Static views:GalleryEmbeddedSources.MainWindowCSharp}" />
                     </control:CodeViewer.SourceCodes>
 
                     <!-- 默认内容即为 Sample Tab 显示的实时界面效果 -->

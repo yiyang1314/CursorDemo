@@ -417,8 +417,8 @@ namespace JDCloudChat.ViewModels
                 Join("using AyuUI.Controll.Dialogs;", "", "using (LoadingController loading = AyuMessageBox.ShowLoading(\"处理中...\"))", "{", "    await Task.Delay(1500);", "}"));
 
             Add("CodeViewer", "CodeViewer", "Custom",
-                Join("<control:CodeViewer Header=\"示例\">", "    <control:CodeViewer.SourceCodes>", "        <control:SourceCodeItem Header=\"Xaml\" Language=\"Xaml\"", "            FilePath=\"./MainWindow.xaml\" />", "    </control:CodeViewer.SourceCodes>", "    <TextBlock Text=\"Sample 实时预览\" />", "</control:CodeViewer>"),
-                Join("// SourceCodes 是附加属性，必须写在 Content 之前", "// FilePath 相对路径会依次在当前目录、程序目录、父目录查找"));
+                Join("<control:CodeViewer Header=\"示例\">", "    <control:CodeViewer.SourceCodes>", "        <control:SourceCodeItem Header=\"Xaml\" Language=\"Xaml\"", "            Code=\"{x:Static views:GalleryEmbeddedSources.MainWindowXaml}\" />", "    </control:CodeViewer.SourceCodes>", "    <TextBlock Text=\"Sample 实时预览\" />", "</control:CodeViewer>"),
+                Join("// SourceCodes 是附加属性，必须写在 Content 之前", "// 源码通过嵌入资源提供，不复制到输出目录"));
 
             Add("MarkdownViewer", "MarkdownViewer", "Custom",
                 Join("<control:MarkdownViewer FileName=\"README.md\"", "    ViewMode=\"Both\" />"),

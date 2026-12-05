@@ -19,6 +19,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Reflection;
 using System.Runtime.Remoting.Messaging;
 using System.Security.Policy;
 using System.Text;
@@ -140,7 +141,7 @@ namespace JDCloudChat.ViewModels
             SelectedModel = ModelItems.FirstOrDefault();
             ToggleThemeCommand = new RelayCommand(() => AyuMessageBox.Confirm("是否主题？"));
             SettingCommand = new RelayCommand(()=>AyuMessageBox.Input("是否修改设置？"));
-            HelpCommand = new RelayCommand(() => AyuMessageBox.Error("打开帮助文档？"));
+            HelpCommand = new RelayCommand(ShowAbout);
             ToggleSidebarCommand = new RelayCommand(Show);
             ToggleLanguageCommand = new RelayCommand(() => AyuMessageBox.Info("是否切换语言？"));
             IsEnableBtn = true;
@@ -168,6 +169,14 @@ namespace JDCloudChat.ViewModels
                 new StepModel { Title = "上传",     IconData = Geometry.Parse("M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"), Status = StepStatus.Process },
                 new StepModel { Title = "完成",     IconData = Geometry.Parse("M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"), Status = StepStatus.Wait },
             };
+        }
+
+        private void ShowAbout()
+        {
+            Assembly asm = typeof(AyuUI.Controll.Controls.BaseWindow).Assembly;
+            Version? v = asm.GetName().Version;
+
+            AyuMessageBox.Info($"AyuUI 框架 版本: {v?.Major}.{v?.Minor}.{v?.Build}\nJDCloudChat Demo 版本: {v?.Major}.{v?.Minor}.{v?.Build}\nAyuUI 框架© 2026~2099 JDCloud Inc. All rights reserved.", "关于 AyuUI 框架");   
         }
 
         private void ExecuteBtn(string tag)

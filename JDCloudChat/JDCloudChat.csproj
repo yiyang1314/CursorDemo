@@ -41,6 +41,9 @@
     <Reference Include="ICSharpCode.AvalonEdit, Version=6.3.0.90, Culture=neutral, PublicKeyToken=9cc39be672370310, processorArchitecture=MSIL">
       <HintPath>..\packages\AvalonEdit.6.3.0.90\lib\net462\ICSharpCode.AvalonEdit.dll</HintPath>
     </Reference>
+    <Reference Include="Markdig, Version=0.36.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Markdig.0.36.2\lib\net462\Markdig.dll</HintPath>
+    </Reference>
     <Reference Include="MdXaml, Version=1.27.0.0, Culture=neutral, PublicKeyToken=9f8c7afb435b7edc, processorArchitecture=MSIL">
       <HintPath>..\packages\MdXaml.1.27.0\lib\net462\MdXaml.dll</HintPath>
     </Reference>
@@ -115,6 +118,7 @@
     <Compile Include="Views\AyuGalleryView.xaml.cs">
       <DependentUpon>AyuGalleryView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\GalleryEmbeddedSources.cs" />
     <Compile Include="Views\AyuIconExample.xaml.cs">
       <DependentUpon>AyuIconExample.xaml</DependentUpon>
     </Compile>
@@ -167,7 +171,6 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
     <ProjectReference Include="..\AyuUI.Controll\AyuUI.Controll.csproj">
       <Project>{129b97cf-5ea7-1824-a615-02820e0729e7}</Project>
@@ -179,13 +182,17 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <!-- CodeViewer 示例页要读取这两个源文件，但它们同时是 Page/Compile 项，
-       不能声明为 Content（会被写进程序集资源并让 StartupUri 加载到原始 XAML），
-       因此在构建后用 Copy 任务复制到输出目录。 -->
-  <Target Name="CopyCodeViewerSources" AfterTargets="Build">
-    <Copy SourceFiles="MainWindow.xaml;MainWindow.xaml.cs" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
-    <MakeDir Directories="$(OutputPath)Views" />
-    <Copy SourceFiles="Views\AyuGalleryView.xaml" DestinationFolder="$(OutputPath)Views" SkipUnchangedFiles="true" />
-  </Target>
+  <!-- 源码原文以嵌入资源方式打包，运行时读取；构建输出目录不再复制任何 .xaml/.cs 源文件。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="MainWindow.xaml">
+      <LogicalName>JDCloudChat.Sources.MainWindow.xaml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MainWindow.xaml.cs">
+      <LogicalName>JDCloudChat.Sources.MainWindow.xaml.cs</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Views\AyuGalleryView.xaml">
+      <LogicalName>JDCloudChat.Sources.AyuGalleryView.xaml</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
