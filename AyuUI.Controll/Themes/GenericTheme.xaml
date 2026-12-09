@@ -7,6 +7,7 @@
     <ResourceDictionary.MergedDictionaries>
         <!-- 同一程序集内，可以用相对路径 -->
         <ResourceDictionary Source="TabsStyle.xaml"/>
+        <ResourceDictionary Source="PropertyGridStyle.xaml"/>
         <ResourceDictionary Source="ItemsStyle.xaml"/>
         <ResourceDictionary Source="ButtonStyle.xaml"/>
         <ResourceDictionary Source="ScrollBarStyle.xaml"/>
@@ -1038,7 +1039,20 @@
                                                     <GradientStop Color="#565CEB" Offset="1" />
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                            <Path Data="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z" Fill="White" Width="13" Height="13" Stretch="Uniform" />
+                                            <Image Source="{TemplateBinding AppIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <!-- 默认显示 -->
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <!-- 当 AppIcon 为 null 时，隐藏此图片 -->
+                                                            <DataTrigger Binding="{Binding AppIcon, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
                                         </Border>
                                         <TextBlock Text="{TemplateBinding Title}" FontSize="14" FontWeight="Bold" Foreground="#F3F4F6" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -1064,8 +1078,20 @@
 
                                     <!-- 左侧：VS 紫图标 + 菜单插槽 + 搜索按钮 -->
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Data="M17.5,2L9,10.5L4.5,7L2,8.5V15.5L4.5,17L9,13.5L17.5,22L22,20V4L17.5,2M17.5,16.5L12,12L17.5,7.5V16.5Z"
-                                              Fill="#9A77F5" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
+                                        <Image Source="{TemplateBinding AppIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <!-- 默认显示 -->
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <!-- 当 AppIcon 为 null 时，隐藏此图片 -->
+                                                        <DataTrigger Binding="{Binding AppIcon, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
                                         <ContentPresenter Content="{TemplateBinding TitleBarMenuContent}" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center" />
                                         <Button Style="{StaticResource TitleBarBtn}" Command="{TemplateBinding SearchCommand}" Margin="6,0,0,0">
                                             <StackPanel Orientation="Horizontal">
@@ -1104,8 +1130,21 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <!-- 侧边栏切换图标 -->
                                         <Button Style="{StaticResource TitleBarBtn}" Command="{TemplateBinding ToggleSidebarCommand}" ToolTip="切换侧边栏">
-                                            <Path Data="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H9V6H4M11,6V18H20V6H11Z"
-                                                  Fill="#B0B0B0" Width="15" Height="15" Stretch="Uniform" />
+                                            <Image Source="{TemplateBinding AppIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <!-- 默认显示 -->
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <!-- 当 AppIcon 为 null 时，隐藏此图片 -->
+                                                            <DataTrigger Binding="{Binding AppIcon, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+
                                         </Button>
                                         <!-- 搜索图标 -->
                                         <Button Style="{StaticResource TitleBarBtn}" Command="{TemplateBinding SearchCommand}" ToolTip="搜索">
@@ -1132,12 +1171,21 @@
                             <Border x:Name="Bar_ModernPortal" Grid.Row="0" Background="#1D2024" BorderBrush="#2C3036" BorderThickness="0,0,0,1" Visibility="Collapsed">
                                 <Grid Margin="14,0,0,0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- 三色渐变竖条组合Logo (还原 WPF UI 图标) -->
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
-                                            <Border Width="5" Height="16" Background="#38BDF8" CornerRadius="2,0,0,2" />
-                                            <Border Width="5" Height="16" Background="#0284C7" />
-                                            <Border Width="5" Height="16" Background="#0369A1" CornerRadius="0,2,2,0" />
-                                        </StackPanel>
+                                        <!-- 2. 应用图标 (通过 AppIcon 传入) -->
+                                        <Image Source="{TemplateBinding AppIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <!-- 默认显示 -->
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <!-- 当 AppIcon 为 null 时，隐藏此图片 -->
+                                                        <DataTrigger Binding="{Binding AppIcon, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
                                         <TextBlock Text="{TemplateBinding Title}" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,16,0" />
                                         <!-- 导航菜单插槽 -->
                                         <ContentPresenter Content="{TemplateBinding TitleBarMenuContent}" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center" />

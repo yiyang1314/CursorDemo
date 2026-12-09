@@ -31,6 +31,28 @@ namespace AyuUI.Controll.Controls.PackIcon
         // ================= 5. 电脑、硬件与工业设备操作 (25个) =================
         Desktop, Laptop, Server, Database, HardDrive, Memory, Cpu, Network, Wifi, WifiOff,
         Bluetooth, Usb, SerialPort, Camera, Video, Play, Pause, Stop, Record, Power,
-        Restart, Sleep, Terminal, Bug, Chip
+        Restart, Sleep, Terminal, Bug, Chip,SideMenu, VisualStudio,AI,
+        // --- 品牌 APP / 软件 ---
+        WeChat,
+        QQ,
+        Steam,
+        TikTok,
+        JD,
+        Taobao,
+        UnionPay,
+        GitHub,
+
+        // --- 视觉软件 ---
+        VisionInspection, // 检测
+        VisionMeasure,    // 测量
+        VisionCalibrate,  // 标定
+
+        // --- 半导体工艺 ---
+        SemiMetrology,    // 量测装备
+        SemiCMP,          // 抛光
+        SemiGrinding,     // 研磨
+        SemiDeposition,   // 沉积
+        SemiEtching,      // 刻蚀
+        SemiCleaning      // 清洗
     }
 }

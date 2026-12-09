@@ -31,7 +31,7 @@
     <!-- 1. NuGet 基础元数据配置                     -->
     <!-- ========================================== -->
     <PackageId>AyuUI.Controll</PackageId>
-    <Version>1.0.2</Version>
+    <Version>1.1.4</Version>
     <!-- 每次更新迭代时升级版本号，如 1.0.1 -->
     <Authors>yiyangyu</Authors>
     <Company>AyuStudio</Company>
@@ -56,10 +56,11 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <!-- 可选：开源许可证与图标（若有需要可填写） -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://yiyang1314.github.io/</PackageProjectUrl>
+    <PackageProjectUrl>https://ayu-6666.github.io/</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/yiyang1314/CursorDemo.git</RepositoryUrl>
     <Title>nuget.org</Title>
+    <Copyright>阿羽云笔记</Copyright>
   </PropertyGroup>
 
   <!-- ========================================== -->
@@ -104,6 +105,14 @@
     <EmbeddedResource Remove="publish\**" />
     <None Remove="publish\**" />
     <Page Remove="publish\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Themes\favicon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Themes\favicon.ico" />
   </ItemGroup>
 
   <ItemGroup>
