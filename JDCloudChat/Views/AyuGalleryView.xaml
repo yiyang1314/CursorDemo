@@ -204,7 +204,7 @@
                     <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" VerticalAlignment="Bottom">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                             <TextBlock FontSize="14" Margin="20,10,0,14"  FontWeight="SemiBold" >
-                                <Run Text="AyuUI框架库-V"/>
+                                <Run Text="AyuUI框架库"/>
                                 <Run Text="{Binding Version}"/>
                                  | 
                                 <Hyperlink NavigateUri="https://github.com/yiyang1314/CursorDemo/releases/tag/v1.1.3" RequestNavigate="Hyperlink_RequestNavigate">
@@ -1235,7 +1235,7 @@ BorderBrush="#E0E0E0" BorderThickness="1,1,0,1" Padding="0">
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" VerticalAlignment="Center"  Background="Transparent" FontSize="18"  Foreground="Black" >
-                            <Run Text="AyuUI框架库-V"/>
+                            <Run Text="AyuUI框架库"/>
                             <Run Text="{Binding Version}"/>
                         </TextBlock>
                         <TextBlock Grid.Column="0" Text="Search Control" FontSize="12.5" Style="{StaticResource SearchPlaceholderStyle}" Visibility="Collapsed"/>

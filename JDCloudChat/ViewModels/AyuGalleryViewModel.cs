@@ -5,6 +5,7 @@ using AyuUI.Controll.IOC.Attributes;
 using AyuUI.Controll.Messaging;
 using AyuUI.Controll.Toasts;
 using AyuUI.Controll.ViewModels;
+using JDCloudChat.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -171,9 +172,7 @@ namespace JDCloudChat.ViewModels
             }, ThreadOption.UIThread);
 
             SelectedItem = AllItems.FirstOrDefault();
-            Assembly asm = typeof(AyuUI.Controll.Controls.BaseWindow).Assembly;
-            var v = asm.GetName().Version;
-            Version = $"{v?.Major}.{v?.Minor}.{v?.Build}";
+            Version = GlobalVar.Version;
         }
 
         public ObservableCollection<GalleryItem> AllItems { get; }

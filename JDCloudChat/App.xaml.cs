@@ -2,6 +2,7 @@
 using AyuUI.Controll.IOC;
 using AyuUI.Controll.IOC.Simple;
 using AyuUI.Controll.Messaging;
+using JDCloudChat.Models;
 using JDCloudChat.Views;
 using System;
 using System.Collections.Generic;
@@ -56,23 +57,26 @@ namespace JDCloudChat
             base.OnStartup(e);
             // 1. 显示启动动画窗口
             var splash = new SplashWindow();
+            var v = typeof(AyuUI.Controll.Controls.CustomWindow).Assembly.GetName().Version;
+            GlobalVar.Version = $"v{v?.Major}.{v?.Minor}.{v?.Build}";
+            splash.VersionText.Text = GlobalVar.Version;
             splash.Show();
 
             // 2. 在后台线程异步加载数据，保持 UI 动画流畅不卡顿
-            //await Task.Run(async () =>
-            //{
-            //    splash.UpdateStatus("正在加载基础配置...");
-            //    await Task.Delay(800); // 模拟耗时操作
+            await Task.Run(async () =>
+            {
+                splash.UpdateStatus("正在加载基础配置...");
+                await Task.Delay(800); // 模拟耗时操作
 
-            //    splash.UpdateStatus("正在连接数据库...");
-            //    await Task.Delay(1800);
+                splash.UpdateStatus("正在连接数据库...");
+                await Task.Delay(800);
 
-            //    splash.UpdateStatus("正在加载自定义数据...");
-            //    await Task.Delay(1200);
+                splash.UpdateStatus("正在加载自定义数据...");
+                await Task.Delay(500);
 
-            //    splash.UpdateStatus("加载完成，正在进入主界面...");
-            //    await Task.Delay(1400);
-            //});
+                splash.UpdateStatus("加载完成，正在进入主界面...");
+                await Task.Delay(400);
+            });
 
             // 3. 初始化并显示主窗口
             var mainWindow = new MainWindow();

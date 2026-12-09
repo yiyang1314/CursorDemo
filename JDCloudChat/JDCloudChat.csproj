@@ -111,6 +111,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Models\DbcModel.cs" />
+    <Compile Include="Models\GlobalVar.cs" />
     <Compile Include="Models\RadarDisplayConfig.cs" />
     <Compile Include="Models\RadarTarget.cs" />
     <Compile Include="ViewModels\AyuGalleryViewModel.cs" />
