@@ -28,7 +28,7 @@ namespace JDCloudChat.ViewModels
     public class AyuIconExampleViewModel : INotifyPropertyChanged
     {
         private string _searchText = string.Empty;
-        private string _selectedCategory = "全部 (120)";
+        private string _selectedCategory = "全部 (141)";
         private string _copiedToastText = string.Empty;
         private bool _isToastVisible;
 
@@ -82,7 +82,7 @@ namespace JDCloudChat.ViewModels
         {
             Categories = new List<string>
             {
-                "全部 (120)",
+                "全部 (141)",
                 "基础按钮与导航",
                 "编辑与文本",
                 "文件与文档",
@@ -146,7 +146,7 @@ namespace JDCloudChat.ViewModels
         {
             if (!(obj is IconDisplayItem item)) return false;
 
-            if (SelectedCategory != "全部 (120)" && item.Category != SelectedCategory)
+            if (SelectedCategory != "全部 (141)" && item.Category != SelectedCategory)
                 return false;
 
             if (!string.IsNullOrWhiteSpace(SearchText))

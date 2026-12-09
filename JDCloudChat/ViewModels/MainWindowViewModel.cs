@@ -76,7 +76,13 @@ namespace JDCloudChat.ViewModels
             get { return selectedModel ; }
             set { SetProperty(ref selectedModel, value); }
         }
+        private string version = "1.0.0";
 
+        public string Version
+        {
+            get { return version; }
+            set { SetProperty(ref version, value); }
+        }
 
         private NavigationItem _selectedMenuItem;
         public NavigationItem SelectedMenuItem
@@ -169,14 +175,14 @@ namespace JDCloudChat.ViewModels
                 new StepModel { Title = "上传",     IconData = Geometry.Parse("M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"), Status = StepStatus.Process },
                 new StepModel { Title = "完成",     IconData = Geometry.Parse("M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"), Status = StepStatus.Wait },
             };
+            Assembly asm = typeof(AyuUI.Controll.Controls.BaseWindow).Assembly;
+            var v = asm.GetName().Version;
+            Version = $"{v?.Major}.{v?.Minor}.{v?.Build}";
         }
 
         private void ShowAbout()
         {
-            Assembly asm = typeof(AyuUI.Controll.Controls.BaseWindow).Assembly;
-            Version? v = asm.GetName().Version;
-
-            AyuMessageBox.Info($"AyuUI 框架 版本: {v?.Major}.{v?.Minor}.{v?.Build}\nJDCloudChat Demo 版本: {v?.Major}.{v?.Minor}.{v?.Build}\nAyuUI 框架© 2026~2099 JDCloud Inc. All rights reserved.", "关于 AyuUI 框架");   
+            AyuMessageBox.Info($"AyuUI 框架 版本: v{Version}\nJDCloudChat Demo 版本: v{Version}\nAyuUI 框架© 2026~2099 JDCloud Inc. All rights reserved.", "关于 AyuUI 框架");   
         }
 
         private void ExecuteBtn(string tag)

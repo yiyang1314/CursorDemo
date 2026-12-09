@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -170,6 +171,9 @@ namespace JDCloudChat.ViewModels
             }, ThreadOption.UIThread);
 
             SelectedItem = AllItems.FirstOrDefault();
+            Assembly asm = typeof(AyuUI.Controll.Controls.BaseWindow).Assembly;
+            var v = asm.GetName().Version;
+            Version = $"{v?.Major}.{v?.Minor}.{v?.Build}";
         }
 
         public ObservableCollection<GalleryItem> AllItems { get; }
@@ -201,6 +205,13 @@ namespace JDCloudChat.ViewModels
         public RelayCommand PublishMessageCommand { get; }
         public RelayCommand PublishBackgroundMessageCommand { get; }
 
+        private string version = "1.0.0";
+
+        public string Version
+        {
+            get { return version; }
+            set { SetProperty(ref version, value); }
+        }
         public string SearchText
         {
             get => _searchText;

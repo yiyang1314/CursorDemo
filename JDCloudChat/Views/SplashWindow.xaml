@@ -1,0 +1,101 @@
+﻿<Window x:Class="JDCloudChat.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JDCloudChat.Views"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="760" Height="600">
+    <Window.Triggers>
+        <!-- 窗口加载时的入场动画与文字呼吸动画 -->
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <!-- 窗口整体淡入 -->
+                    <DoubleAnimation Storyboard.TargetName="RootBorder"
+                                     Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.4"/>
+
+                    <!-- 主标题横向展开/渐显效果 -->
+                    <DoubleAnimation Storyboard.TargetName="TitleText"
+                                     Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.8"/>
+
+                    <!-- 加载提示文字呼吸灯闪烁动画 -->
+                    <DoubleAnimation Storyboard.TargetName="StatusText"
+                                     Storyboard.TargetProperty="Opacity"
+                                     From="0.35" To="0.95" Duration="0:0:1.0"
+                                     AutoReverse="True"
+                                     RepeatBehavior="Forever"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <!-- 主背景卡片 -->
+    <Border x:Name="RootBorder"
+            CornerRadius="6"
+            Padding="24,18">
+        <Border.Background>
+            <LinearGradientBrush>
+                <GradientStop  Color="#cddc39" Offset="0" />
+                <GradientStop  Color="#00bcd4" Offset="0.3" />
+                <GradientStop  Color="#e15759" Offset="0.6" />
+                <GradientStop  Color="#984ea3" Offset="0.8" />
+                <GradientStop  Color="#ffbe7d" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 左上角版本号 -->
+            <TextBlock x:Name="VersionText" Margin="5"
+                       Grid.Row="0"
+                       Text="AyuUI V1.0.2"
+                       Foreground="White"
+                       FontSize="14"
+                       Opacity="0.9" TextAlignment="Center" 
+                       HorizontalAlignment="Left"/>
+            <Image Source="/back.png" HorizontalAlignment="Stretch"  Grid.Row="1" Opacity="0.1" />
+
+            <!-- 中间主标题（带裁剪动画或渐显） -->
+            <TextBlock x:Name="TitleText"
+                       Grid.Row="1"
+                       Text="AyuUI框架加载"
+                       Foreground="White"
+                       FontSize="54"  Margin="5 20"
+                       FontWeight="Light"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+            <!-- 动态加载状态提示 -->
+            <TextBlock x:Name="StatusText"
+                       Grid.Row="2" 
+                       Text="正在初始化系统..."
+                       Foreground="#B3E5FC"
+                       FontSize="18"
+                       HorizontalAlignment="Center"
+                       Margin="0,20,0,28"/>
+
+            <!-- 底部版权信息 -->
+            <TextBlock Grid.Row="3"
+                       Text="Copyright © AyuUI框架 2026-2099"
+                       Foreground="White"
+                       FontSize="13"
+                       Opacity="0.9" 
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,6"/>
+        </Grid>
+    </Border>
+</Window>

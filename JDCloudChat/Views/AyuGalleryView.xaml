@@ -204,8 +204,10 @@
                     <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" VerticalAlignment="Bottom">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                             <TextBlock FontSize="14" Margin="20,10,0,14"  FontWeight="SemiBold" >
-                                AyuUI框架库-V1.0.1 | 
-                                <Hyperlink NavigateUri="https://github.com/yiyang1314/CursorDemo/tree/main/JDCloudChat" RequestNavigate="Hyperlink_RequestNavigate">
+                                <Run Text="AyuUI框架库-V"/>
+                                <Run Text="{Binding Version}"/>
+                                 | 
+                                <Hyperlink NavigateUri="https://github.com/yiyang1314/CursorDemo/releases/tag/v1.1.3" RequestNavigate="Hyperlink_RequestNavigate">
                                     Github
                                 </Hyperlink>
                                 |
@@ -845,20 +847,18 @@ BorderBrush="#E0E0E0" BorderThickness="1,1,0,1" Padding="0">
         </DataTemplate>
 
         <DataTemplate x:Key="Sample_AutoPropertiesControl">
-            <Grid Margin="32,26">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Width="380" VerticalAlignment="Top">
-                    <control:AutoPropertiesControl SourceObject="{Binding PropertyDemo}" Header="设备参数" />
-                </Border>
+            <StackPanel Margin="30 20">
+
                 <StackPanel Grid.Column="1" Margin="28,6,0,0">
                     <TextBlock Text="AutoPropertiesControl" FontSize="20" FontWeight="SemiBold" Foreground="#0F172A" />
                     <TextBlock Margin="0,8,0,0" FontSize="13" Foreground="#64748B" TextWrapping="Wrap"
                                Text="传入任意对象后自动反射公共可读写属性：bool 显示为复选框，enum 显示为下拉框，其他类型显示为文本框；修改会直接写回源对象。" />
                 </StackPanel>
-            </Grid>
+
+                <Border Grid.Column="0" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Width="380" VerticalAlignment="Top">
+                    <control:AutoPropertiesControl SourceObject="{Binding PropertyDemo}" Header="设备参数" />
+                </Border>
+            </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="Sample_InteractiveChartControl">
@@ -1234,7 +1234,10 @@ BorderBrush="#E0E0E0" BorderThickness="1,1,0,1" Padding="0">
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" VerticalAlignment="Center"  Background="Transparent" FontSize="18" Text="AyuUI框架库-V1.0.1" Foreground="Black" />
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center"  Background="Transparent" FontSize="18"  Foreground="Black" >
+                            <Run Text="AyuUI框架库-V"/>
+                            <Run Text="{Binding Version}"/>
+                        </TextBlock>
                         <TextBlock Grid.Column="0" Text="Search Control" FontSize="12.5" Style="{StaticResource SearchPlaceholderStyle}" Visibility="Collapsed"/>
                         <icon:AyuIcon Grid.Column="1" Kind="Search" Width="13" Height="13" Foreground="#94A3B8" VerticalAlignment="Center"  Visibility="Collapsed"/>
                     </Grid>

@@ -10,7 +10,7 @@
         xmlns:view="clr-namespace:JDCloudChat.Views"
         xmlns:AyuIcon="clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll"
         mc:Ignorable="d"
-        StyleMode="MinimalEditor"
+        AppIcon="/favicon.ico"
         WindowStartupLocation="CenterScreen"
         Title="Gemini AI 桌面助手" Height="880" Width="1200"
         Background="#F0F4F9"
