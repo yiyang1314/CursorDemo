@@ -12,9 +12,14 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of JDCloudChat is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
+    <!-- 安装包图标（控制面板/应用和功能中显示） -->
+    <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
     <Feature Id="MainFeature" Title="JDCloudChat" Level="1">
       <ComponentGroupRef Id="ApplicationFiles" />
       <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
     </Feature>
   </Package>
 
@@ -37,12 +42,32 @@
     <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="3E7A9C12-8B4D-4F60-9A21-6D5C3B8E7F42">
       <Shortcut Id="JDCloudChatStartMenuShortcut"
                 Name="JDCloudChat"
+                Description="JDCloudChat"
                 Target="[INSTALLFOLDER]JDCloudChat.exe"
-                WorkingDirectory="INSTALLFOLDER" />
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
       <RemoveFolder Id="RemoveJDCloudChatStartMenuFolder" On="uninstall" />
       <RegistryValue Root="HKCU"
                      Key="Software\JDCloudChat"
                      Name="StartMenuShortcutInstalled"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+
+    <!-- 桌面快捷方式（属于用户配置目录，同样使用 HKCU 注册表值作为 KeyPath） -->
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="9C4B2A6E-1F73-4D58-B0A2-7E6D3C1F8A54">
+      <Shortcut Id="JDCloudChatDesktopShortcut"
+                Name="JDCloudChat"
+                Description="JDCloudChat"
+                Target="[INSTALLFOLDER]JDCloudChat.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\JDCloudChat"
+                     Name="DesktopShortcutInstalled"
                      Type="integer"
                      Value="1"
                      KeyPath="yes" />

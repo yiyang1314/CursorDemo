@@ -7,6 +7,6 @@
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildProjectDirectory)\..\Build\temp\JDCloudChat</PublishDir>
     <OutputPath Condition="'$(OutputPath)' == ''">$(MSBuildProjectDirectory)\..\Release\</OutputPath>
     <OutputName>JDCloudChat_V$(AppVersion)</OutputName>
-    <DefineConstants>AppVersion=$(AppVersion);PublishDir=$(PublishDir)</DefineConstants>
+    <DefineConstants>AppVersion=$(AppVersion);PublishDir=$(PublishDir);IconPath=$(MSBuildProjectDirectory)\..\JDCloudChat\favicon.ico</DefineConstants>
   </PropertyGroup>
 </Project>
