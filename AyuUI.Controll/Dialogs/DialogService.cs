@@ -88,6 +88,19 @@ namespace AyuUI.Controll.Dialogs
         }
 
         /// <summary>
+        /// 1. 信息提示框
+        /// </summary>
+        public static bool Show(string message, string title = "系统提示", string confirmText = "关闭")
+        {
+            InvokeOnUI(() =>
+            {
+                var win = new AyuMessageWindow(MessageDialogType.Info, title, message, confirmText);
+                win.ShowDialog();
+            });
+            return true;
+        }
+
+        /// <summary>
         /// 5. 加载遮罩弹框（非阻塞，配合 using 或手动调用 Close() 关闭）
         /// </summary>
         public static LoadingController ShowLoading(string message = "正在处理中，请稍候...")
