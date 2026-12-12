@@ -119,7 +119,7 @@ namespace JDCloudChat.ViewModels
         public ObservableCollection<StepModel> Steps { get; set; }
 
         public RadarViewModel RadarVM { get; set; } = new RadarViewModel();
-
+        public DocViewerViewModel DocVM { get; set; } = new DocViewerViewModel();
         public DbcModel DbcVM{ get; set; } = new DbcModel();
         public MainWindowViewModel(AyuMessenger messenger)
         {

@@ -487,26 +487,27 @@ namespace AyuUI.Controll.Controls
                 _ => ExportFormat.Pdf
             };
             bool ok = false;
+            string docTitle = _boundViewModel?.NavItems.FirstOrDefault()?.Title ?? defaultName;
             // 6. 调用对应导出方法
             try
             {
                 switch (format)
                 {
                     case ExportFormat.Html:
-                        DocExportHelper.ExportHtml(blocks, path, NavItems.FirstOrDefault()?.Title ?? "Document", CodeTheme);
+                        DocExportHelper.ExportHtml(blocks, path, docTitle, CodeTheme);
                         ok = true;
                         break;
 
                     case ExportFormat.Docx:
-                        DocExportHelper.ExportDocx(Blocks, path, NavItems.FirstOrDefault()?.Title ?? "Document", CodeTheme);
+                        DocExportHelper.ExportDocx(blocks, path, docTitle, CodeTheme);
                         ok = true;
                         break;
 
                     case ExportFormat.Pdf:
-                        ok = await DocExportHelper.ExportPdfAsync(blocks, path, NavItems.FirstOrDefault()?.Title ?? "Document", CodeTheme);
+                        ok = await DocExportHelper.ExportPdfAsync(blocks, path, docTitle, CodeTheme);
                         break;
                     default:
-                        ok = await DocExportHelper.ExportMarkdownAsync(blocks, path, NavItems.FirstOrDefault()?.Title ?? "Document", CodeTheme);
+                        ok = await DocExportHelper.ExportMarkdownAsync(blocks, path, docTitle, CodeTheme);
                         break;
                 }
                 if (!ok)
@@ -1193,6 +1194,7 @@ namespace AyuUI.Controll.Controls
         public ContainerInline Inline { get; set; }
         public string Text { get; set; }
         public int Level { get; set; }
+        public int QuoteDepth { get; set; }
         public string Marker { get; set; }
         public bool IsHeading { get; set; }
     }

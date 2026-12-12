@@ -50,6 +50,9 @@ namespace AyuUI.Controll.Helpers
                 string tipBg = isDark ? "#052E16" : "#F0FDF4";
                 string tipBorder = isDark ? "#166534" : "#86EFAC";
                 string tipFg = isDark ? "#DCFCE7" : "#14532D";
+                string quoteBg = isDark ? "#1E293B" : "#F9FAFB";
+                string quoteBorder = isDark ? "#475569" : "#D1D5DB";
+                string quoteFg = isDark ? "#CBD5E1" : "#4B5563";
 
                 string cardBg = BrushToHex(palette.BgCard);
                 string headerBg = BrushToHex(palette.BgHeader);
@@ -77,6 +80,9 @@ namespace AyuUI.Controll.Helpers
                 sb.AppendLine("p { margin: 8px 0 12px; font-size: 15px; }");
                 sb.AppendLine($".callout {{ margin: 12px 0 16px; padding: 14px 18px; border-radius: 8px; background: {tipBg}; border: 1px solid {tipBorder}; color: {tipFg}; }}");
                 sb.AppendLine(".callout-title { font-weight: 600; margin-bottom: 6px; }");
+                sb.AppendLine($"blockquote.quote {{ margin: 12px 0 16px; padding: 12px 16px; border-left: 3px solid {quoteBorder}; background: {quoteBg}; border-radius: 2px; color: {quoteFg}; }}");
+                sb.AppendLine("blockquote.quote p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.6; }");
+                sb.AppendLine("blockquote.quote p:last-child { margin-bottom: 0; }");
                 sb.AppendLine($".code-card {{ margin: 12px 0 18px; border: 1px solid {borderHex}; border-radius: 8px; overflow: hidden; background: {cardBg}; break-inside: avoid; }}");
                 sb.AppendLine($".code-header {{ display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; background: {headerBg}; border-bottom: 1px solid {borderHex}; color: {headerFg}; font-family: Consolas, \"Cascadia Code\", monospace; font-size: 12px; font-weight: 600; }}");
                 sb.AppendLine(".code-table { width: 100%; border-collapse: collapse; font-family: Consolas, \"Cascadia Code\", monospace; font-size: 13px; line-height: 1.55; }");
@@ -101,6 +107,31 @@ namespace AyuUI.Controll.Helpers
                             sb.AppendLine($"<div class=\"callout-title\">💡 {WebUtility.HtmlEncode(block.Title)}</div>");
                             sb.AppendLine($"<div>{WebUtility.HtmlEncode(block.Content)}</div>");
                             sb.AppendLine("</div>");
+                            break;
+
+                        case MdBlockKind.QuoteBlock:
+                            sb.AppendLine("<blockquote class=\"quote\">");
+                            if (block.QuoteLines != null && block.QuoteLines.Count > 0)
+                            {
+                                foreach (var quoteLine in block.QuoteLines)
+                                {
+                                    string quoteInner = quoteLine.Inline != null
+                                        ? InlineContainerToHtml(quoteLine.Inline, block.BaseDirectory)
+                                        : WebUtility.HtmlEncode(quoteLine.Text ?? string.Empty);
+                                    string quotePrefix = string.IsNullOrEmpty(quoteLine.Marker)
+                                        ? string.Empty
+                                        : WebUtility.HtmlEncode(quoteLine.Marker + " ");
+                                    string quoteIndent = quoteLine.Level > 0
+                                        ? $" style=\"margin-left:{quoteLine.Level * 18}px\""
+                                        : string.Empty;
+                                    sb.AppendLine($"<p{quoteIndent}>{quotePrefix}{quoteInner}</p>");
+                                }
+                            }
+                            else
+                            {
+                                sb.AppendLine($"<p>{WebUtility.HtmlEncode(block.Content ?? string.Empty)}</p>");
+                            }
+                            sb.AppendLine("</blockquote>");
                             break;
 
                         case MdBlockKind.CodeBlock:
@@ -184,6 +215,11 @@ namespace AyuUI.Controll.Helpers
                                 body.Append(CreateCodeBlockTable(block, palette));
                                 body.Append(new Paragraph(new WpRun(new WpText(""))));
                                 break;
+
+                            case MdBlockKind.QuoteBlock:
+                                body.Append(CreateQuoteBlockTable(block, isDark));
+                                body.Append(new Paragraph(new WpRun(new WpText(""))));
+                                break;
                         default:
                                 string text = block.InlineContainer != null
                                     ? MarkdigInlineHelper.ExtractPlainText(block.InlineContainer)
@@ -258,27 +294,89 @@ namespace AyuUI.Controll.Helpers
             }
 
         /// <summary>
-        /// ==================== 3. 导出 PDF（优先 Headless Edge/Chrome 保真渲染） ====================
+        /// ==================== 4. 导出 Markdown（保留标题层级、引用块、代码块与提示块） ====================
         /// </summary>
         /// <param name="blocks"></param>
-        /// <param name="outputPdfPath"></param>
+        /// <param name="outputPath"></param>
         /// <param name="title"></param>
         /// <param name="theme"></param>
         /// <returns></returns>
-        public static async Task<bool> ExportMarkdownAsync(IEnumerable<MdBlockItem> blocks, string outputPdfPath, string title = "Document", CodeThemeMode theme = CodeThemeMode.Light)
+        public static Task<bool> ExportMarkdownAsync(IEnumerable<MdBlockItem> blocks, string outputPath, string title = "Document", CodeThemeMode theme = CodeThemeMode.Light)
         {
-            EnsureParentDir(outputPdfPath);
+            EnsureParentDir(outputPath);
 
-            string tempHtml = Path.Combine(Path.GetTempPath(), $"docviewer_{Guid.NewGuid():N}.html");
-            try
+            var sb = new StringBuilder();
+            foreach (var block in blocks ?? Enumerable.Empty<MdBlockItem>())
             {
-                return true;
+                switch (block.Kind)
+                {
+                    case MdBlockKind.Heading:
+                        sb.Append('#', ClampLevel(block.HeadingLevel, 1, 6));
+                        sb.Append(' ').AppendLine(block.Title ?? string.Empty);
+                        sb.AppendLine();
+                        break;
+
+                    case MdBlockKind.TipCallout:
+                        sb.Append("::: tip ").AppendLine(block.Title ?? string.Empty);
+                        sb.AppendLine(block.Content ?? string.Empty);
+                        sb.AppendLine(":::");
+                        sb.AppendLine();
+                        break;
+
+                    case MdBlockKind.CodeBlock:
+                        string lang = NormalizeLang(block.Language);
+                        sb.Append("```").AppendLine(lang);
+                        sb.AppendLine((block.Content ?? string.Empty).Replace("\r\n", "\n").Replace("\r", "\n"));
+                        sb.AppendLine("```");
+                        sb.AppendLine();
+                        break;
+
+                    case MdBlockKind.QuoteBlock:
+                        AppendQuoteMarkdown(sb, block);
+                        sb.AppendLine();
+                        break;
+
+                    default:
+                        sb.AppendLine(block.InlineContainer != null
+                            ? MarkdigInlineHelper.ExtractPlainText(block.InlineContainer)
+                            : block.Content ?? string.Empty);
+                        sb.AppendLine();
+                        break;
+                }
             }
-            finally
+
+            File.WriteAllText(outputPath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            return Task.FromResult(true);
+        }
+
+        private static void AppendQuoteMarkdown(StringBuilder sb, MdBlockItem block)
+        {
+            if (block.QuoteLines == null || block.QuoteLines.Count == 0)
             {
-                try { if (File.Exists(tempHtml)) File.Delete(tempHtml); } catch { }
+                string raw = (block.Content ?? string.Empty).Replace("\r\n", "\n").Replace("\r", "\n");
+                foreach (string rawLine in raw.Split('\n'))
+                {
+                    sb.Append("> ").AppendLine(rawLine);
+                }
+                return;
             }
-            return false;
+
+            foreach (var line in block.QuoteLines)
+            {
+                for (int depth = 0; depth <= line.QuoteDepth; depth++)
+                {
+                    sb.Append("> ");
+                }
+
+                if (!string.IsNullOrEmpty(line.Marker))
+                {
+                    sb.Append(line.Marker == "•" ? "- " : line.Marker + " ");
+                }
+
+                sb.AppendLine(line.Inline != null
+                    ? MarkdigInlineHelper.ExtractPlainText(line.Inline)
+                    : line.Text ?? string.Empty);
+            }
         }
 
         /// <summary>
@@ -369,6 +467,72 @@ namespace AyuUI.Controll.Helpers
                 );
 
                 return CreateSingleCellCardTable(cell, border);
+            }
+
+            private static Table CreateQuoteBlockTable(MdBlockItem block, bool isDark)
+            {
+                string fill = isDark ? "1E293B" : "F9FAFB";
+                string border = isDark ? "475569" : "D1D5DB";
+                string fg = isDark ? "CBD5E1" : "4B5563";
+
+                var paragraphs = new List<OpenXmlElement>();
+
+                if (block.QuoteLines != null && block.QuoteLines.Count > 0)
+                {
+                    foreach (var line in block.QuoteLines)
+                    {
+                        string text = (string.IsNullOrEmpty(line.Marker) ? string.Empty : line.Marker + " ")
+                            + (line.Inline != null
+                                ? MarkdigInlineHelper.ExtractPlainText(line.Inline)
+                                : line.Text ?? string.Empty);
+
+                        paragraphs.Add(CreateQuoteLineParagraph(text, line.Level, fg));
+                    }
+                }
+                else
+                {
+                    string raw = (block.Content ?? string.Empty).Replace("\r\n", "\n").Replace("\r", "\n");
+                    foreach (string line in raw.Split('\n'))
+                    {
+                        paragraphs.Add(CreateQuoteLineParagraph(line, 0, fg));
+                    }
+                }
+
+                var cell = new TableCell(
+                    new TableCellProperties(
+                        new Shading { Val = ShadingPatternValues.Clear, Fill = fill },
+                        new TableCellMargin(
+                            new TopMargin { Width = "120", Type = TableWidthUnitValues.Dxa },
+                            new BottomMargin { Width = "120", Type = TableWidthUnitValues.Dxa },
+                            new LeftMargin { Width = "160", Type = TableWidthUnitValues.Dxa },
+                            new RightMargin { Width = "160", Type = TableWidthUnitValues.Dxa })
+                    )
+                );
+
+                foreach (var paragraph in paragraphs)
+                {
+                    cell.Append(paragraph);
+                }
+
+                return CreateSingleCellCardTable(cell, border);
+            }
+
+            private static Paragraph CreateQuoteLineParagraph(string text, int level, string fg)
+            {
+                return new Paragraph(
+                    new ParagraphProperties(
+                        new Indentation { Left = (160 + level * 240).ToString() },
+                        new SpacingBetweenLines { Before = "0", After = "60" }
+                    ),
+                    new WpRun(new WpText(text ?? string.Empty) { Space = SpaceProcessingModeValues.Preserve })
+                    {
+                        RunProperties = new RunProperties(
+                            new WpColor { Val = fg },
+                            new RunFonts { Ascii = "Microsoft YaHei", EastAsia = "Microsoft YaHei" },
+                            new FontSize { Val = "20" }
+                        )
+                    }
+                );
             }
 
             private static Table CreateCodeBlockTable(MdBlockItem block, CodeThemePalette palette)
