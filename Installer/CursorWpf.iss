@@ -17,12 +17,14 @@ OutputBaseFilename=CursorWpf_V{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
-SetupIconFile=..\CursorWpf.App\Assets\CursorWpf.ico
+SetupIconFile=..\CursorWpf.App\favicon.ico
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\CursorWpf.App\favicon.ico"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexist
+
 [Icons]
-Name: "{group}\CursorWpf"; Filename: "{app}\CursorWpf.exe"
-Name: "{autodesktop}\CursorWpf"; Filename: "{app}\CursorWpf.exe"; Tasks: desktopicon
+Name: "{group}\CursorWpf"; Filename: "{app}\CursorWpf.exe"; IconFilename: "{app}\favicon.ico"
+Name: "{autodesktop}\CursorWpf"; Filename: "{app}\CursorWpf.exe"; IconFilename: "{app}\favicon.ico"; Tasks: desktopicon
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Run]

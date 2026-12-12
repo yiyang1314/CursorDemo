@@ -4,7 +4,7 @@
      Title="CursorWpf" Width="1540" Height="960" MinWidth="1120" MinHeight="700"
      WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
      xmlns:AyuUI="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
-     Theme="Light"  AppIcon="favicon.ico"
+     Theme="Light"  AppIcon="pack://application:,,,/CursorWpf;component/favicon.ico"
      AppTitle="CursorWpf" AppSubtitle="本地 AI 工作区"
      CustomBackground="#2E2440" CustomForeground="#EDE7FF"
      UseLayoutRounding="True" SnapsToDevicePixels="True">

@@ -498,7 +498,7 @@ namespace AyuUI.Controll.ViewModels
 
                     case QuoteBlock quote:
                         var quoteLines = new List<MdQuoteLine>();
-                        CollectQuoteLines(quote, 0, quoteLines);
+                        CollectQuoteLines(quote, 0, 0, quoteLines);
                         Blocks.Add(new MdBlockItem
                         {
                             Index = index++,
@@ -518,36 +518,36 @@ namespace AyuUI.Controll.ViewModels
             }
         }
 
-        private static void CollectQuoteLines(ContainerBlock container, int level, List<MdQuoteLine> lines)
+        private static void CollectQuoteLines(ContainerBlock container, int level, int quoteDepth, List<MdQuoteLine> lines)
         {
             foreach (var child in container)
             {
                 switch (child)
                 {
                     case ParagraphBlock para:
-                        lines.Add(new MdQuoteLine { Inline = para.Inline, Level = level });
+                        lines.Add(new MdQuoteLine { Inline = para.Inline, Level = level, QuoteDepth = quoteDepth });
                         break;
 
                     case HeadingBlock heading:
-                        lines.Add(new MdQuoteLine { Inline = heading.Inline, Level = level, IsHeading = true });
+                        lines.Add(new MdQuoteLine { Inline = heading.Inline, Level = level, QuoteDepth = quoteDepth, IsHeading = true });
                         break;
 
                     case ListBlock list:
-                        CollectQuoteList(list, level + 1, lines);
+                        CollectQuoteList(list, level + 1, quoteDepth, lines);
                         break;
 
                     case QuoteBlock nested:
-                        CollectQuoteLines(nested, level + 1, lines);
+                        CollectQuoteLines(nested, level + 1, quoteDepth + 1, lines);
                         break;
 
                     case LeafBlock leaf when leaf.Lines.Count > 0:
-                        lines.Add(new MdQuoteLine { Text = leaf.Lines.ToString().TrimEnd('\r', '\n'), Level = level });
+                        lines.Add(new MdQuoteLine { Text = leaf.Lines.ToString().TrimEnd('\r', '\n'), Level = level, QuoteDepth = quoteDepth });
                         break;
                 }
             }
         }
 
-        private static void CollectQuoteList(ListBlock list, int level, List<MdQuoteLine> lines)
+        private static void CollectQuoteList(ListBlock list, int level, int quoteDepth, List<MdQuoteLine> lines)
         {
             int orderedIndex = 1;
             foreach (var item in list)
@@ -565,17 +565,18 @@ namespace AyuUI.Controll.ViewModels
                         {
                             Inline = para.Inline,
                             Level = level,
+                            QuoteDepth = quoteDepth,
                             Marker = markerUsed ? null : marker
                         });
                         markerUsed = true;
                     }
                     else if (child is ListBlock nestedList)
                     {
-                        CollectQuoteList(nestedList, level + 1, lines);
+                        CollectQuoteList(nestedList, level + 1, quoteDepth, lines);
                     }
                     else if (child is QuoteBlock nestedQuote)
                     {
-                        CollectQuoteLines(nestedQuote, level, lines);
+                        CollectQuoteLines(nestedQuote, level, quoteDepth + 1, lines);
                     }
                 }
 

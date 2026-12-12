@@ -480,6 +480,56 @@
                              FileName="README.md" Theme="Mo" 
                              ViewMode="Both"/>
             </TabItem>
+            <TabItem Header="DocViewer" >
+                <Grid DataContext="{Binding DocVM}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="46"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 顶部导入工具栏 -->
+                    <Border Grid.Row="0" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="12,6">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Content="导入文件夹"
+                            Command="{Binding ImportFolderCommand}"
+                            Padding="10,4"
+                            Margin="0,0,8,0"/>
+                                <Button Content="导入文件名(.md)"
+                            Command="{Binding ImportFileCommand}"
+                            Padding="10,4"
+                            Margin="0,0,8,0"/>
+                                <Button Content="导入文本内容"
+                            Command="{Binding ImportSampleTextCommand}"
+                            Padding="10,4"
+                            Margin="0,0,8,0"/>
+                                <Button Content="折叠/展开左侧栏"
+                            Command="{Binding ToggleLeftMenuCollapseCommand}"
+                            Padding="10,4"
+                            Margin="0,0,8,0"/>
+                                <Button Content="显示/隐藏右侧大纲"
+                            Command="{Binding ToggleRightOutlineCommand}"
+                            Padding="10,4"
+                            Margin="0,0,16,0"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding CurrentSourceLabel}"
+                           VerticalAlignment="Center"
+                           FontSize="12.5"
+                           Foreground="#4B5563"
+                           TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+
+                    <control:DocViewer Grid.Row="1"
+                            CodeTheme="Light"
+                            IsLeftMenuCollapsed="{Binding IsLeftMenuCollapsed}"
+                            ExpandAllLeftMenu="{Binding ExpandAllLeftMenu}"
+                            LeftMenuWidth="260"
+                            FolderPath="D:\tang\vs-workspace\cmp-docs"
+                            IsRightOutlineVisible="{Binding IsRightOutlineVisible}"/>
+                </Grid>
+            </TabItem>
             <TabItem Header="代码块" >
                 <control:CodeViewer Header="MainWindow.xaml">
                     <!-- 通过附加属性扩展 Xaml、CSharp 等多个源码 Tab -->

@@ -31,7 +31,7 @@
     <!-- 1. NuGet 基础元数据配置                     -->
     <!-- ========================================== -->
     <PackageId>AyuUI.Controll</PackageId>
-    <Version>1.1.4</Version>
+    <Version>1.1.5</Version>
     <!-- 每次更新迭代时升级版本号，如 1.0.1 -->
     <Authors>yiyangyu</Authors>
     <Company>AyuStudio</Company>
