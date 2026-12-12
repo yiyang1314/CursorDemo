@@ -1,42 +1,23 @@
-﻿<Window x:Class="CursorWpf.MainWindow"
+﻿<AyuUI:AyuWindow x:Class="CursorWpf.MainWindow"
      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
      Title="CursorWpf" Width="1540" Height="960" MinWidth="1120" MinHeight="700"
      WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
-     Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+     xmlns:AyuUI="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
+     Theme="Light"  AppIcon="favicon.ico"
+     AppTitle="CursorWpf" AppSubtitle="本地 AI 工作区"
+     CustomBackground="#2E2440" CustomForeground="#EDE7FF"
      UseLayoutRounding="True" SnapsToDevicePixels="True">
-    <Window.Resources>
-        <Style x:Key="ChromeButton" TargetType="Button">
-            <Setter Property="Width" Value="46"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="{DynamicResource HoverBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+    <AyuUI:AyuWindow.Resources>
         <Style x:Key="MenuButton" TargetType="Button">
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TitleBarForegroundBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <!-- 标题栏是 WindowChrome 的 Caption 区域，菜单按钮需要显式声明可命中才能点击 -->
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -45,8 +26,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="{DynamicResource HoverBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource NavButtonHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TitleBarForegroundBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -147,41 +128,24 @@
                 </Setter.Value>
             </Setter>
         </Style>
-    </Window.Resources>
+        </AyuUI:AyuWindow.Resources>
+
+    <!-- 标题栏中间区域：菜单按钮由 AyuWindow 模板承载 -->
+    <AyuUI:AyuWindow.NavigationContent>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+            <Button Style="{StaticResource MenuButton}" Content="文件(F)" Click="FileMenu_Click"/>
+            <Button Style="{StaticResource MenuButton}" Content="编辑(E)" Click="EditMenu_Click"/>
+            <Button Style="{StaticResource MenuButton}" Content="查看(V)" Click="ViewMenu_Click"/>
+            <Button Style="{StaticResource MenuButton}" Content="帮助(H)" Click="HelpMenu_Click"/>
+        </StackPanel>
+    </AyuUI:AyuWindow.NavigationContent>
+
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="38"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="25"/>
         </Grid.RowDefinitions>
-        <!-- custom title bar -->
-        <Border Grid.Row="0" Background="{DynamicResource TitleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Border Width="19" Height="19" CornerRadius="5" Background="{DynamicResource AccentBrush}" Margin="0,0,8,0">
-                        <TextBlock Text="C" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/>
-                    </Border>
-                    <TextBlock Text="CursorWpf" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
-                    <Button Style="{StaticResource MenuButton}" Content="文件(F)" Click="FileMenu_Click"/>
-                    <Button Style="{StaticResource MenuButton}" Content="编辑(E)" Click="EditMenu_Click"/>
-                    <Button Style="{StaticResource MenuButton}" Content="查看(V)" Click="ViewMenu_Click"/>
-                    <Button Style="{StaticResource MenuButton}" Content="帮助(H)" Click="HelpMenu_Click"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button Style="{StaticResource ChromeButton}" Content="—" Click="Minimize_Click"/>
-                    <Button Style="{StaticResource ChromeButton}" Content="□" Click="Maximize_Click"/>
-                    <Button Style="{StaticResource ChromeButton}" Content="×" Click="Close_Click"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="54"/>
                 <ColumnDefinition Width="218"/>
@@ -215,12 +179,12 @@
                         <TextBlock Text="项目" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="3,0,0,7"/>
                         <Button Style="{StaticResource ToolButton}" Content="＋  打开文件夹" Command="{Binding OpenFolderCommand}" HorizontalContentAlignment="Left" Margin="0,0,0,8"/>
                     </StackPanel>
-                    <ListBox ItemsSource="{Binding ProjectItems}" SelectedItem="{Binding SelectedProjectItem}"/>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                         <TextBlock Text="外观" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="3,0,0,4"/>
-                        <UniformGrid Columns="2">
-                            <Button Style="{StaticResource ToolButton}" Content="深色" Command="{Binding DarkCommand}"/>
-                            <Button Style="{StaticResource ToolButton}" Content="浅色" Command="{Binding LightCommand}"/>
+                        <UniformGrid Columns="3">
+                            <Button Style="{StaticResource ToolButton}" Content="深色" Click="DarkTheme_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="浅色" Click="LightTheme_Click"/>
+                            <Button Style="{StaticResource ToolButton}" Content="自定义" Click="CustomTheme_Click"/>
                         </UniformGrid>
                         <TextBlock Text="语言 / Language" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="3,8,0,4"/>
                         <UniformGrid Columns="2">
@@ -240,6 +204,7 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
+                    <ListBox ItemsSource="{Binding ProjectItems}" SelectedItem="{Binding SelectedProjectItem}"/>
                 </DockPanel>
             </Border>
             <GridSplitter Grid.Column="2" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource SplitterBrush}"/>
@@ -285,7 +250,7 @@
                     <Border DockPanel.Dock="Top" Background="{DynamicResource TitleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                         <StackPanel Orientation="Horizontal">
                             <Border Background="{DynamicResource EditorBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,2,0,0" Padding="12,9">
-                                <TextBlock Text="{Binding CurrentFile}" FontSize="11"/>
+                                <TextBlock Text="{Binding CurrentFile}" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
                             </Border>
                             <Button Style="{StaticResource MenuButton}" Content="＋" ToolTip="新建标签"/>
                         </StackPanel>
@@ -316,11 +281,11 @@
                 </DockPanel>
             </Border>
         </Grid>
-        <Border Grid.Row="2" Background="{DynamicResource StatusBrush}">
+        <Border Grid.Row="1" Background="{DynamicResource StatusBrush}">
             <DockPanel Margin="10,0">
                 <TextBlock Text="●  Ready" Foreground="White" FontSize="10" VerticalAlignment="Center"/>
                 <TextBlock Text="WPF  ·  .NET Framework 4.8  ·  CursorWpf 1.1.0" Foreground="White" FontSize="10" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
     </Grid>
-</Window>
+</AyuUI:AyuWindow>

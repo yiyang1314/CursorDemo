@@ -86,5 +86,11 @@
       <Name>AyuUI.Controll</Name>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <!-- AppIcon="favicon.ico" 走的是 WPF 的 pack 资源（Resource），不是程序集内嵌资源（EmbeddedResource） -->
+    <Resource Include="favicon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

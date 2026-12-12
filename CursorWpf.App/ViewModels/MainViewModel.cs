@@ -25,8 +25,6 @@ namespace CursorWpf.ViewModels
         public ICommand OpenFileCommand { get; }
         public ICommand OpenFolderCommand { get; }
         public ICommand SaveCommand { get; }
-        public ICommand DarkCommand { get; }
-        public ICommand LightCommand { get; }
         public ICommand ChineseCommand { get; }
         public ICommand EnglishCommand { get; }
         public ICommand HelpCommand { get; }
@@ -36,8 +34,6 @@ namespace CursorWpf.ViewModels
             OpenFileCommand = new RelayCommand(OpenFile);
             OpenFolderCommand = new RelayCommand(OpenFolder);
             SaveCommand = new RelayCommand(Save);
-            DarkCommand = new RelayCommand(() => ThemeService.Apply("Dark"));
-            LightCommand = new RelayCommand(() => ThemeService.Apply("Light"));
             ChineseCommand = new RelayCommand(() => LocalizationService.SetLanguage("zh-CN"));
             EnglishCommand = new RelayCommand(() => LocalizationService.SetLanguage("en-US"));
             HelpCommand = new RelayCommand(OpenHelp);
