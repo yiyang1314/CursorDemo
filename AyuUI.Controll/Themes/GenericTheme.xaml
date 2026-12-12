@@ -6,6 +6,7 @@
     xmlns:con="clr-namespace:AyuUI.Controll.Convertors">
     <ResourceDictionary.MergedDictionaries>
         <!-- 同一程序集内，可以用相对路径 -->
+        <ResourceDictionary Source="WindowStyle.xaml"/>
         <ResourceDictionary Source="TabsStyle.xaml"/>
         <ResourceDictionary Source="PropertyGridStyle.xaml"/>
         <ResourceDictionary Source="ItemsStyle.xaml"/>
