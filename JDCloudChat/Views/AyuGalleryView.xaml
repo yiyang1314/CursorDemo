@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:control="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
              xmlns:icon="clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll"
+             xmlns:vm="clr-namespace:AyuUI.Controll.ViewModels;assembly=AyuUI.Controll"
              xmlns:views="clr-namespace:JDCloudChat.Views"
              mc:Ignorable="d"
              d:DesignHeight="760" d:DesignWidth="1100">
@@ -282,11 +283,56 @@
             </ScrollViewer>
         </DataTemplate>
         <!-- ============================ Basic 示例 ============================ -->
+        <DataTemplate x:Key="Sample_DocViewer">
+            <Grid Margin="20">
+                <Grid.DataContext>
+                    <vm:DocViewerViewModel />
+                </Grid.DataContext>
+                <control:DocViewer CodeTheme="Light" 
+                                   IsLeftMenuCollapsed="False" 
+                                   ExpandAllLeftMenu="True"  
+                                   LeftMenuWidth="260" 
+                                   FolderPath="D:/tang/vs-workspace/cmp-docs"
+                                   IsRightOutlineVisible="True"/>
+            </Grid>
+        </DataTemplate>
+
+
         <DataTemplate x:Key="Sample_Button">
             <StackPanel Margin="40,40">
                 <TextBlock Text="Button" FontSize="20" FontWeight="SemiBold" Foreground="#0F172A" />
                 <TextBlock Margin="0,8,0,24" FontSize="13" Foreground="#64748B" Text="主题已提供基础 Button 隐式样式与多种命名样式。" />
                 <UniformGrid Columns="3" Rows="2">
+
+                    <StackPanel Margin="20">
+                        <!-- 1. 默认状态：图标在左 -->
+                        <control:AyuButton Style="{StaticResource AyuPrimaryButton}" Command="{Binding ShowInfoCommand}"
+                         Icon="Home" Text="Primary" Margin="10"/>
+
+                        <!-- 2. 图标在右 -->
+                        <control:AyuButton Style="{StaticResource AyuSuccessButton}"  Click="Button_Checked"
+                         Icon="UserAdd" Text="Success" 
+                         IconPosition="Right" Margin="10"/>
+
+                        <!-- 3. 图标在上 -->
+                        <control:AyuButton Style="{StaticResource AyuWarningButton}" 
+                         Icon="Warning" Text="Warning" 
+                         IconPosition="Top" Margin="10"/>
+
+                        <!-- 4. 图标在下 -->
+                        <control:AyuButton Style="{StaticResource AyuDangerButton}" 
+                         Icon="Error" Text="Danger" 
+                         IconPosition="Bottom" Margin="10"/>
+
+                        <!-- 5. 纯文字按钮 -->
+                        <control:AyuButton Style="{StaticResource AyuLightButton}" 
+                         Text="Regular Text" Margin="10"/>
+
+                        <!-- 6. 禁用状态 -->
+                        <control:AyuButton Style="{StaticResource AyuPrimaryButton}" 
+                         Icon="Home" Text="Disabled" 
+                         IsEnabled="False" Margin="10"/>
+                    </StackPanel>
                     <!-- ================= 1. 圆角/胶囊按钮 (图1) ================= -->
                     <StackPanel>
                         <TextBlock Text="圆角/胶囊按钮" FontSize="18" FontWeight="Bold" Margin="0,0,0,15" Foreground="#333"/>

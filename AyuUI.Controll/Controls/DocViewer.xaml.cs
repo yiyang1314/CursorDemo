@@ -320,6 +320,7 @@ namespace AyuUI.Controll.Controls
         private void ApplyFolderPath(string folderPath)
         {
             if (_boundViewModel == null || _isSyncingFromDp) return;
+            folderPath = ResolveRelativePath(folderPath);
             if (!Directory.Exists(folderPath)) return;
 
             _isSyncingFromDp = true;
@@ -336,6 +337,7 @@ namespace AyuUI.Controll.Controls
         private void ApplyFilePath(string filePath)
         {
             if (_boundViewModel == null || _isSyncingFromDp) return;
+            filePath = ResolveRelativePath(filePath);
             if (!File.Exists(filePath)) return;
 
             _isSyncingFromDp = true;
@@ -347,6 +349,25 @@ namespace AyuUI.Controll.Controls
             {
                 _isSyncingFromDp = false;
             }
+        }
+
+        /// <summary>
+        /// 相对路径优先按程序所在目录解析，避免因进程工作目录不同（如从 VS、快捷方式启动）导致找不到文件。
+        /// </summary>
+        private static string ResolveRelativePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || System.IO.Path.IsPathRooted(path))
+                return path;
+
+            string relative = path.Replace('/', System.IO.Path.DirectorySeparatorChar);
+            if (relative.StartsWith("." + System.IO.Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                relative = relative.Substring(2);
+
+            string fromBaseDir = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, relative));
+            if (File.Exists(fromBaseDir) || Directory.Exists(fromBaseDir))
+                return fromBaseDir;
+
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(Directory.GetCurrentDirectory(), relative));
         }
 
         private void ApplyMarkdownText(string markdownText)

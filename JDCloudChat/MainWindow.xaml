@@ -522,11 +522,11 @@
                     </Border>
 
                     <control:DocViewer Grid.Row="1"
-                            CodeTheme="Light"
+                            CodeTheme="Light" DataContext="{Binding}"
                             IsLeftMenuCollapsed="{Binding IsLeftMenuCollapsed}"
                             ExpandAllLeftMenu="{Binding ExpandAllLeftMenu}"
                             LeftMenuWidth="260"
-                            FolderPath="D:\tang\vs-workspace\cmp-docs"
+                            FilePath="README.md"
                             IsRightOutlineVisible="{Binding IsRightOutlineVisible}"/>
                 </Grid>
             </TabItem>

@@ -365,6 +365,10 @@ namespace JDCloudChat.ViewModels
             Add("AyuIcon", "AyuIcon", "Custom",
                 Join("<icon:AyuIcon Kind=\"Home\" Width=\"20\" Height=\"20\" />", "<icon:AyuIcon Kind=\"UserAdd\" Width=\"20\" Height=\"20\" />", "<icon:AyuIcon Kind=\"Warning\" Foreground=\"#F59E0B\" />"),
                 Join("using AyuUI.Controll.Controls.PackIcon;", "", "// Kind 或 PathData 二选一", "icon.Kind = AyuIconKind.CheckCircle;"));
+            Add("DocViewer", "DocViewer", "Custom", "", "DateContext = new DocViewerViewModel()");
+            Add("Button", "Button", "Custom",
+                    Join("<Button Content=\"主要按钮\" Padding=\"16,8\" />", "<Button Content=\"次要按钮\" Padding=\"16,8\" />"),
+                    Join("public RelayCommand SaveCommand { get; }", "    = new RelayCommand(() => Save());", "", "// XAML: Command=\"{Binding SaveCommand}\""));
 
             Add("AyuNavigationMenu", "AyuNavigationMenu", "Custom",
                 Join("<control:AyuNavigationMenu Width=\"200\"", "    ItemsSource=\"{Binding MenuItems}\"", "    SelectedItem=\"{Binding SelectedMenuItem}\"", "    Position=\"Left\" />"),
@@ -430,9 +434,7 @@ namespace JDCloudChat.ViewModels
                 Join("<control:CodeViewer Header=\"示例\">", "    <control:CodeViewer.SourceCodes>", "        <control:SourceCodeItem Header=\"Xaml\" Language=\"Xaml\"", "            Code=\"{x:Static views:GalleryEmbeddedSources.MainWindowXaml}\" />", "    </control:CodeViewer.SourceCodes>", "    <TextBlock Text=\"Sample 实时预览\" />", "</control:CodeViewer>"),
                 Join("// SourceCodes 是附加属性，必须写在 Content 之前", "// 源码通过嵌入资源提供，不复制到输出目录"));
 
-            Add("MarkdownViewer", "MarkdownViewer", "Custom",
-                Join("<control:MarkdownViewer FileName=\"README.md\"", "    ViewMode=\"Both\" />"),
-                Join("mdViewer.MarkdownText = \"# 标题\\n\\n正文\";", "mdViewer.LoadFile(@\"D:\\docs\\guide.md\");"));
+
 
             Add("ImageViewer", "ImageViewer", "Custom",
                 Join("<control:ImageViewer x:Name=\"ImageViewer\" />"),
@@ -450,9 +452,6 @@ namespace JDCloudChat.ViewModels
                 Join("<ioc:Inject Type=\"{x:Type vm:MainViewModel}\" />", "", "AyuMessenger.Default.Publish(", "    new DeviceStatusMessage(\"PLC-01\", \"运行正常\", 42.5),", "    token: \"Gallery\");"),
                 Join("[Service(ServiceLifetime.Singleton)]", "public class ChatService : IChatService", "{", "    [Inject] public ILoggerService Logger { get; set; }", "}", "", "var svc = AyuContainer.Default.Resolve<IChatService>();"));
 
-            Add("Button", "Button", "Custom",
-                Join("<Button Content=\"主要按钮\" Padding=\"16,8\" />", "<Button Content=\"次要按钮\" Padding=\"16,8\" />"),
-                Join("public RelayCommand SaveCommand { get; }", "    = new RelayCommand(() => Save());", "", "// XAML: Command=\"{Binding SaveCommand}\""));
 
             Add("Inputs", "Inputs", "Custom",
                 Join("<TextBox Text=\"{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}\" />", "<PasswordBox />", "<ComboBox ItemsSource=\"{Binding MenuItems}\" DisplayMemberPath=\"Title\" />", "<DatePicker />"),

@@ -126,7 +126,8 @@ namespace JDCloudChat.Views
                     " xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"" +
                     " xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"" +
                     " xmlns:control=\"clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll\"" +
-                    " xmlns:icon=\"clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll\"";
+                    " xmlns:icon=\"clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll\"" +
+                    " xmlns:vm=\"clr-namespace:AyuUI.Controll.ViewModels;assembly=AyuUI.Controll\"";
                 block = block.Insert(tagEnd, namespaces);
             }
 
@@ -179,6 +180,11 @@ namespace JDCloudChat.Views
                 UseShellExecute = true // .NET Core / .NET 5+ 必须设为 true 才能用默认浏览器打开
             });
             e.Handled = true;
+        }
+
+        private void Button_Checked(object sender, RoutedEventArgs e)
+        {
+            AyuToast.Success("THIS IS TOASDT");
         }
     }
 }

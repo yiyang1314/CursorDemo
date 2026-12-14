@@ -245,7 +245,25 @@
                 </ItemsControl>
             </ScrollViewer>
             <Border MaxWidth="924">
-                <Button HorizontalAlignment="Right" Margin="0,10,30,5"  VerticalAlignment="Top" BorderThickness="0" Background="Transparent" Click="Export_Click">
+                <Button HorizontalAlignment="Right" Margin="0,10,30,5"  VerticalAlignment="Top" BorderThickness="0" Background="Transparent"
+                        Click="Export_Click" >
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <!-- 默认状态 -->
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <Setter Property="Opacity" Value="1"/>
+                            <Setter Property="ToolTip" Value="导出数据"/>
+                            <Style.Triggers>
+                                <!-- 当 DocItemsControl 的 HasItems 为 False 时触发 -->
+                                <DataTrigger Binding="{Binding ElementName=DocItemsControl, Path=HasItems}" Value="False">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                    <!-- 图标变半透明 -->
+                                    <Setter Property="ToolTip" Value="暂无数据可导出"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <AyuIcon:AyuIcon Kind="Export" Height="20" Width="30" Foreground="Gray" />
                 </Button>
             </Border>
