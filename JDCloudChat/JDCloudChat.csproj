@@ -114,6 +114,7 @@
     <Compile Include="Models\GlobalVar.cs" />
     <Compile Include="Models\RadarDisplayConfig.cs" />
     <Compile Include="Models\RadarTarget.cs" />
+    <Compile Include="Models\RoiToolType.cs" />
     <Compile Include="ViewModels\AyuGalleryViewModel.cs" />
     <Compile Include="ViewModels\AyuIconExampleViewModel.cs" />
     <Compile Include="ViewModels\RadarViewModel.cs" />
@@ -127,7 +128,11 @@
     <Compile Include="Views\AyuIconExample.xaml.cs">
       <DependentUpon>AyuIconExample.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\PixelCheckerboardRoiControl.cs" />
     <Compile Include="Views\RadarDrawingVisualControl.cs" />
+    <Compile Include="Views\RoiWindow.xaml.cs">
+      <DependentUpon>RoiWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SplashWindow.xaml.cs">
       <DependentUpon>SplashWindow.xaml</DependentUpon>
     </Compile>
@@ -151,6 +156,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Resource Include="Views\RoiWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
     <Page Include="Views\SplashWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

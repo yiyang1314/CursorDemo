@@ -172,7 +172,8 @@ namespace JDCloudChat.ViewModels
             }, ThreadOption.UIThread);
 
             SelectedItem = AllItems.FirstOrDefault();
-            Version = GlobalVar.Version;
+            Version = GlobalVar.Version.Substring(1);
+            GitTag = GlobalVar.PrefixUrl + GlobalVar.Version;
         }
 
         public ObservableCollection<GalleryItem> AllItems { get; }
@@ -210,6 +211,14 @@ namespace JDCloudChat.ViewModels
         {
             get { return version; }
             set { SetProperty(ref version, value); }
+        }
+
+        private string giturl = "1.0.0";
+
+        public string GitTag
+        {
+            get { return giturl; }
+            set { SetProperty(ref giturl, value); }
         }
         public string SearchText
         {

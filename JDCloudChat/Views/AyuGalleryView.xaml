@@ -6,6 +6,7 @@
              xmlns:control="clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll"
              xmlns:icon="clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll"
              xmlns:vm="clr-namespace:AyuUI.Controll.ViewModels;assembly=AyuUI.Controll"
+             xmlns:m="clr-namespace:JDCloudChat.Models"
              xmlns:views="clr-namespace:JDCloudChat.Views"
              mc:Ignorable="d"
              d:DesignHeight="760" d:DesignWidth="1100">
@@ -165,7 +166,8 @@
                         <StackPanel>
                             <TextBlock Text="1. 项目中安装框架库" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" />
                             <TextBox Margin="0,8,0,5" FontFamily="Consolas" FontSize="12.5" Foreground="#e95614" Background="#282828"  BorderBrush="Green" BorderThickness="6 0 0 0"
-                                       Text="dotnet add package AyuUI.Controll --version 1.0.1"  Height="45" Padding="20 5" IsReadOnly="True"/>
+                                       Text="{Binding Version,StringFormat='dotnet add package AyuUI.Controll --version {0}'}"  Height="45" Padding="20 5" IsReadOnly="True"/>
+                            
                             <TextBlock Text="2. 在 App.xaml 合并主题" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" />
                             <TextBox Margin="0,8,0,5" FontFamily="Consolas" FontSize="12.5" Foreground="#e95614"  Background="#282828" BorderBrush="Green" BorderThickness="6 0 0 0"
                                        Text="pack://application:,,,/AyuUI.Controll;component/Themes/GenericTheme.xaml"  Height="45" Padding="20 5" IsReadOnly="True"/>
@@ -205,10 +207,10 @@
                     <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" VerticalAlignment="Bottom">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                             <TextBlock FontSize="14" Margin="20,10,0,14"  FontWeight="SemiBold" >
-                                <Run Text="AyuUI框架库"/>
+                                <Run Text="AyuUI框架库 v"/>
                                 <Run Text="{Binding Version}"/>
                                  | 
-                                <Hyperlink NavigateUri="https://github.com/yiyang1314/CursorDemo/releases/tag/v1.1.3" RequestNavigate="Hyperlink_RequestNavigate">
+                                <Hyperlink NavigateUri="{Binding GitTag}" RequestNavigate="Hyperlink_RequestNavigate">
                                     Github
                                 </Hyperlink>
                                 |

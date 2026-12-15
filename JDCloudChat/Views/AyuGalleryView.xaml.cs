@@ -124,10 +124,10 @@ namespace JDCloudChat.Views
             {
                 const string namespaces =
                     " xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"" +
-                    " xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"" +
-                    " xmlns:control=\"clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll\"" +
-                    " xmlns:icon=\"clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll\"" +
-                    " xmlns:vm=\"clr-namespace:AyuUI.Controll.ViewModels;assembly=AyuUI.Controll\"";
+                    "\n\t xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"" +
+                    "\n\t xmlns:control=\"clr-namespace:AyuUI.Controll.Controls;assembly=AyuUI.Controll\"" +
+                    "\n\t xmlns:icon=\"clr-namespace:AyuUI.Controll.Controls.PackIcon;assembly=AyuUI.Controll\"" +
+                    "\n\t xmlns:vm=\"clr-namespace:AyuUI.Controll.ViewModels;assembly=AyuUI.Controll\"";
                 block = block.Insert(tagEnd, namespaces);
             }
 
