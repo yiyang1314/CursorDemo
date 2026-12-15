@@ -156,10 +156,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Resource Include="Views\RoiWindow.xaml">
+    <Page Include="Views\RoiWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
-    </Resource>
+    </Page>
     <Page Include="Views\SplashWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -196,6 +196,10 @@
     <ProjectReference Include="..\AyuUI.Controll\AyuUI.Controll.csproj">
       <Project>{129b97cf-5ea7-1824-a615-02820e0729e7}</Project>
       <Name>AyuUI.Controll</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\AyuUI.ShareCode\AyuUI.ShareCode.csproj">
+      <Project>{d698e2ba-2b46-4f17-b560-65908b83ad69}</Project>
+      <Name>AyuUI.ShareCode</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

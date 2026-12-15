@@ -72,7 +72,7 @@
             <!-- 中间主标题（带裁剪动画或渐显） -->
             <TextBlock x:Name="TitleText"
                        Grid.Row="1"
-                       Text="AyuUI框架加载"
+                       Text="AyuUI框架库"
                        Foreground="White"
                        FontSize="54"  Margin="5 20"
                        FontWeight="Light"

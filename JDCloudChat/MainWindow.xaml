@@ -462,8 +462,6 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-
-
         <Border Grid.Column="0" Visibility="Collapsed">
             <control:AyuNavigationMenu  Width="200" 
                            ItemsSource="{Binding MenuItems}"
@@ -537,21 +535,21 @@
                         <control:SourceCodeItem
                             Header="Xaml"
                             Language="Xaml"
-                            Code="{x:Static view:GalleryEmbeddedSources.MainWindowXaml}" />
+                            FilePath="/AyuUI.ShareCode;component/MainWindow.xaml" />
                         <control:SourceCodeItem
                             Header="CSharp"
                             Language="CSharp"
-                            Code="{x:Static view:GalleryEmbeddedSources.MainWindowCSharp}" />
+                            FilePath="/AyuUI.ShareCode;component/MainWindow.xaml.cs" />
                     </control:CodeViewer.SourceCodes>
 
                     <!-- 默认内容即为 Sample Tab 显示的实时界面效果 -->
-                    <Grid Margin="16">
+                    <Grid Margin="16" >
                         <StackPanel>
-                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" />
+                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" Foreground="Green"/>
                             <Button Width="120" Height="32" Margin="0,12,0,0" HorizontalAlignment="Left" Content="测试按钮" />
-                            <AyuIcon:AyuIcon Kind="UserAdd" Width="16" Height="16" />
-                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" />
-                            <AyuIcon:AyuIcon Kind="Video" Width="16" Height="16" />
+                            <AyuIcon:AyuIcon Kind="UserAdd" Width="16" Height="16" Foreground="Yellow"/>
+                            <TextBlock FontSize="16" Text="这里是 Sample 实时交互预览界面" Foreground="Green"/>
+                            <AyuIcon:AyuIcon Kind="Video" Width="16" Height="16" Foreground="BlueViolet"/>
                         </StackPanel>
                     </Grid>
                 </control:CodeViewer>

@@ -172,7 +172,7 @@ namespace JDCloudChat.ViewModels
             }, ThreadOption.UIThread);
 
             SelectedItem = AllItems.FirstOrDefault();
-            Version = GlobalVar.Version.Substring(1);
+            Version = GlobalVar.Version.TrimStart('v');
             GitTag = GlobalVar.PrefixUrl + GlobalVar.Version;
         }
 
