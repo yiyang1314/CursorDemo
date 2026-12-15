@@ -397,7 +397,6 @@ namespace AyuUI.Controll.Controls
         }
     }
 
-
     public class SourceCodeItem : Freezable
     {
         protected override Freezable CreateInstanceCore() => new SourceCodeItem();

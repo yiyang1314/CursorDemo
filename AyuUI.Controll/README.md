@@ -7,12 +7,6 @@
 - 可运行的 Gallery 示例、界面操作与 26 个示例说明：[JDCloudChat/README.md](../JDCloudChat/README.md)
 - 仓库结构、构建、安装包与 CI：[根 README](../README.md)
 
-**阅读路径**：
-
-- 第 1–4 节：定位、目标框架、引用方式、主题接入；
-- 第 5–14 节：窗口、导航、反馈、布局、数据可视化与开发者工具控件；
-- 第 15–17 节：MVVM、Helpers、命名空间对照；
-- 第 18 节：常见编译与运行问题。
 
 ---
 
@@ -48,7 +42,7 @@ AyuUI.Controll 是一个**类库**（`OutputType=Library`），解决 WPF 应用
 <TargetFrameworks>net48;net6.0-windows;net8.0-windows</TargetFrameworks>
 <UseWPF>true</UseWPF>
 <LangVersion>latest</LangVersion>
-<Version>1.0.2</Version>
+<Version>1.1.4</Version>
 ```
 
 | 目标框架 | 适用宿主 | 条件编译符号 | 差异说明 |
@@ -76,15 +70,15 @@ NuGet 依赖（按框架条件引入）：
 构建流程会产出 `AyuUI.Controll.<version>.nupkg`（版本取 csproj `<Version>`）。放入本地源或私有 feed 后：
 
 ```powershell
-nuget install AyuUI.Controll -Version 1.0.2 -OutputDirectory packages
+nuget install AyuUI.Controll -Version 1.1.4 -OutputDirectory packages
 # 或
-dotnet add package AyuUI.Controll --version 1.0.2
+dotnet add package AyuUI.Controll --version 1.1.4
 ```
 
 SDK 风格工程：
 
 ```xml
-<PackageReference Include="AyuUI.Controll" Version="1.0.2" />
+<PackageReference Include="AyuUI.Controll" Version="1.1.4" />
 ```
 
 ### 3.2 packages.config（.NET Framework 传统工程）
@@ -93,7 +87,7 @@ SDK 风格工程：
 
 ```xml
 <packages>
-  <package id="AyuUI.Controll" version="1.0.2" targetFramework="net48" />
+  <package id="AyuUI.Controll" version="1.1.4" targetFramework="net48" />
 </packages>
 ```
 
@@ -107,7 +101,7 @@ nuget restore YourApp\packages.config -PackagesDirectory packages
 
 ```xml
 <Reference Include="AyuUI.Controll">
-  <HintPath>..\packages\AyuUI.Controll.1.0.2\lib\net48\AyuUI.Controll.dll</HintPath>
+  <HintPath>..\packages\AyuUI.Controll.1.1.4\lib\net48\AyuUI.Controll.dll</HintPath>
 </Reference>
 ```
 
@@ -125,7 +119,7 @@ nuget restore YourApp\packages.config -PackagesDirectory packages
 
 ## 4. 主题接入
 
-### 4.1 App.xaml 合并主题（必须）
+### 4.1 引用AyuUI资源文件
 
 ```xml
 <Application x:Class="YourApp.App"
@@ -142,11 +136,10 @@ nuget restore YourApp\packages.config -PackagesDirectory packages
 </Application>
 ```
 
-`GenericTheme.xaml` 内部再合并 `BadgeButtonStyle.xaml`、`CardStyle.xaml`、`DataGridStyle.xaml`、`SideDrawer.xaml`。
 
 ### 4.2 隐式样式（无需显式 Style 即生效）
 
-以下类型在主题里定义了 `TargetType` 隐式样式，放进界面即自动套用：
+> 以下类型在主题里定义了 `TargetType` 隐式样式，放进界面即自动套用：
 
 `CustomWindow`、`BaseWindow`、`CodeViewer`、`SyntaxCodeBox`、`AyuToggleSwitch`、`AyuStateIndicator`、`AyuIcon`、`StepBar`、`StepBarItem`、`AutoPropertiesControl`、`Timeline`、`CardControl`、`Badge`、`DrawerControl`、`TabControl` / `TabItem`、`MenuItem`、`ListBoxItem`、基础 `Button`。
 
