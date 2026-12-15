@@ -11,6 +11,15 @@ on:
         description: 'Release tag, e.g. v1.1.0; blank uses v<version>'
         required: false
         type: string
+      nuget_source:
+        description: 'NuGet feed URL to publish to; blank => nuget.org'
+        required: false
+        type: string
+      skip_nuget_push:
+        description: 'Skip publishing AyuUI.Controll to NuGet (keep packaging + GitHub Release)'
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: write
 concurrency:
@@ -77,6 +86,67 @@ jobs:
           New-Item Release -ItemType Directory -Force | Out-Null
           Copy-Item $pkg.FullName Release -Force
           Write-Host "NuGet package: $($pkg.Name) ($($pkg.Length) bytes)"
+
+      - name: Push AyuUI.Controll to NuGet
+        # Never push on pull requests; other triggers (push main / tag / dispatch) require a key.
+        # Secret aliases supported so you can pick any naming convention you like:
+        #   NUGET_API_KEY | NUGET_TOKEN | NUGET_KEY | API_KEY
+        # Source aliases:
+        #   workflow input nuget_source > NUGET_SOURCE > NUGET_FEED_URL > https://api.nuget.org/v3/index.json
+        if: github.event_name != 'pull_request' && github.event.inputs.skip_nuget_push != 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+          NUGET_KEY: ${{ secrets.NUGET_KEY }}
+          API_KEY: ${{ secrets.API_KEY }}
+          NUGET_SOURCE: ${{ secrets.NUGET_SOURCE }}
+          NUGET_FEED_URL: ${{ secrets.NUGET_FEED_URL }}
+        shell: pwsh
+        run: |
+          $pkg = Get-ChildItem 'AyuUI.Controll\bin\Release\AyuUI.Controll.*.nupkg' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$pkg) { throw 'AyuUI.Controll nupkg not found' }
+
+          # 1. Resolve API key: fall back across every common secret name in order.
+          $apiKeyCandidates = @(
+            $env:NUGET_API_KEY,
+            $env:NUGET_TOKEN,
+            $env:NUGET_KEY,
+            $env:API_KEY
+          ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+          $apiKey = $apiKeyCandidates | Select-Object -First 1
+
+          if ([string]::IsNullOrWhiteSpace($apiKey)) {
+            Write-Warning @"
+No NuGet API key secret found — skipping NuGet push.
+Supported secret names (any one is enough):
+  - NUGET_API_KEY  (recommended, matches nuget.org docs)
+  - NUGET_TOKEN / NUGET_KEY / API_KEY
+Add a repository secret at: https://github.com/yiyang1314/CursorDemo/settings/secrets/actions
+NuGet API keys page:         https://www.nuget.org/account/apikeys
+First-time package creation  requires the key's 'Create and Submit' permission;
+subsequent pushes            only need 'Push new version'.
+"@
+            exit 0
+          }
+          $keyNames = @('NUGET_API_KEY','NUGET_TOKEN','NUGET_KEY','API_KEY')
+          $keyIdx   = [Array]::IndexOf(@($env:NUGET_API_KEY,$env:NUGET_TOKEN,$env:NUGET_KEY,$env:API_KEY), $apiKey)
+          $keyFrom  = if ($keyIdx -ge 0) { $keyNames[$keyIdx] } else { '(unknown)' }
+          Write-Host "Using NuGet key from secret: $keyFrom"
+
+          # 2. Resolve source: dispatch input > env secret > nuget.org.
+          $dispatchSource = '${{ github.event.inputs.nuget_source }}'.Trim()
+          $source = switch {
+            ([string]::IsNullOrWhiteSpace($dispatchSource)) { $null }
+            default { $dispatchSource }
+          }
+          if ([string]::IsNullOrWhiteSpace($source)) { $source = $env:NUGET_SOURCE }
+          if ([string]::IsNullOrWhiteSpace($source)) { $source = $env:NUGET_FEED_URL }
+          if ([string]::IsNullOrWhiteSpace($source)) { $source = 'https://api.nuget.org/v3/index.json' }
+
+          Write-Host "Pushing $($pkg.Name) to $source ..."
+          dotnet nuget push $pkg.FullName -s $source -k $apiKey --skip-duplicate --no-symbols true
+          if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed: $LASTEXITCODE" }
+          Write-Host "Published $($pkg.Name) to $source"
       - name: Install AyuUI package for JDCloudChat
         shell: pwsh
         run: |
