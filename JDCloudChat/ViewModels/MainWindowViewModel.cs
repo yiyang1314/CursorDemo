@@ -8,6 +8,7 @@ using AyuUI.Controll.Messaging;
 using AyuUI.Controll.Toasts;
 using AyuUI.Controll.ViewModels;
 using JDCloudChat.Models;
+using JDCloudChat.Views;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
@@ -146,7 +147,7 @@ namespace JDCloudChat.ViewModels
             UIMessage = new ChatMessageUI { Role = "user", Content = "" };
             SelectedModel = ModelItems.FirstOrDefault();
             ToggleThemeCommand = new RelayCommand(() => AyuMessageBox.Confirm("是否主题？"));
-            SettingCommand = new RelayCommand(()=>AyuMessageBox.Input("是否修改设置？"));
+            SettingCommand = new RelayCommand(()=>new RoiWindow().Show());
             HelpCommand = new RelayCommand(ShowAbout);
             ToggleSidebarCommand = new RelayCommand(Show);
             ToggleLanguageCommand = new RelayCommand(() => AyuMessageBox.Info("是否切换语言？"));
